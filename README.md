@@ -1,6 +1,6 @@
 # Daylight • 2027
 
-[Open Daylight on GitHub Pages](https://waeefallzzz.github.io/Juls/) or open **index.html** locally. No installation or build step is needed.
+[Open Daylight](https://julsplanner.vercel.app/) or open **index.html** locally. No installation or build step is needed.
 
 ![Daylight planner with an illustrated mountain trail](Daylight-preview.png)
 
@@ -12,6 +12,8 @@ Click the yearly word or Settings to change the name and theme word. Use the dat
 - Habit names, goals, and notes apply across the year. Removing a habit also removes its history after confirmation.
 - Use Set or Add to commit a list entry. Journal and notes save as you type.
 - Choose a face beside Daily journal to record a mood. Select it again to clear it.
+- Open Journal, Tasks or Habits to switch dates with the seven-day strip. In the journal, tap the writing prompt to rotate suggestions. The word count and save status sit below the page.
+- Close a panel with the × button or Escape to return to the dashboard on the selected date.
 - Swipe across the scenery to change dates on a phone. On a keyboard use the left and right arrows outside of controls.
 - Select Glow, Rain, Snow or Stars to change the scenery. Settings can pause motion. The planner also respects the device's reduced motion preference.
 - Start a 5, 15, 25 or 50 minute focus timer from the sidebar or clock icon. Close the timer panel to keep planning. Keep the page open to continue the timer.
@@ -39,4 +41,4 @@ To move your planner, open **Settings → Export JSON** in the original browser,
 
 ## Deployment
 
-The Publish Daylight workflow deploys the planner to GitHub Pages on pushes to main. Only the HTML, stylesheets, SVG assets and JavaScript are included. The planner uses relative paths for all assets.
+The Vercel project julsplanner is linked to this repository. The Publish Daylight workflow also targets GitHub Pages on pushes to main. The planner uses relative paths for all assets.

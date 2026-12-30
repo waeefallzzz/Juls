@@ -17,6 +17,13 @@ const Experience = (() => {
     paused=!!saved?.paused
   } catch {}
   const motion=()=>!paused && !reduced.matches
+  const landscape=by('.landscape')
+  // Move the illustration and trail together so the hiker stays on the path.
+  window.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse' || !motion() || innerWidth<931)return
+    const x=(.5-event.clientX/innerWidth)*16
+    landscape.style.setProperty('--drift',x.toFixed(1)+'px')
+  },{passive:true})
   let toastTimer
   function toast(text){
     const el=by('#toast')
@@ -45,10 +52,71 @@ const Experience = (() => {
     ctx.arc(x,y,r,0,2*Math.PI)
     ctx.fill()
   }
+  // All layers use the valley illustration's coordinates, including the trail.
+  const cloud=new Path2D('M-20 0q3-8 23-8 3-19 25-16 9-26 39-17 29-47 65-2 8 9 8 19 24-1 27 13 26 1 28 11Z')
+  const clouds=[[25,170,.86,6],[670,134,.55,9],[1224,184,.9,5],[955,186,.5,7],[474,242,.73,8],[1353,130,.47,11],[221,92,.39,4]]
+  const ripples=[[648,375,38],[724,379,45],[775,385,52],[856,378,32],[686,381,19],[805,380,24],[749,390,21]]
+  function valley(t){
+    ctx.save()
+    const mist=ctx.createLinearGradient(0,-62,0,0)
+    mist.addColorStop(0,'#ffffff')
+    mist.addColorStop(1,'#fff3ff9c')
+    ctx.fillStyle=mist
+    ctx.globalAlpha=mode==='Rain' ? .6 : .85
+    for(const [x,y,scale,speed] of clouds){
+      ctx.save()
+      const left=(x+220+speed*t)%1680-220
+      ctx.translate(left,y+Math.sin(t*.5+x)*3)
+      ctx.scale(scale,scale)
+      ctx.fill(cloud)
+      ctx.restore()
+    }
+    // A small flock glides above the ridge, with staggered wingbeats.
+    if(mode==='Glow'){
+      const lead=(t*36+1000)%1680-90
+      ctx.lineWidth=2.1
+      ctx.strokeStyle='#514574'
+      ctx.globalAlpha=.74
+      for(const [dx,dy,size] of [[0,0,1],[-26,-12,.8],[-44,6,.65]]){
+        const x=lead+dx,y=77+dy+Math.sin(t*.7+dx*.02)*12
+        const wing=5*Math.sin(t*4+dx)+2
+        ctx.beginPath()
+        ctx.moveTo(x-10*size,y-wing*size)
+        ctx.quadraticCurveTo(x-4*size,y-3*size,x,y+2*size)
+        ctx.quadraticCurveTo(x+4*size,y-3*size,x+10*size,y-wing*size)
+        ctx.stroke()
+      }
+    }
+    ctx.strokeStyle='white'
+    ctx.lineWidth=2.2
+    for(const [x,y,width] of ripples){
+      const phase=t*1.4+x
+      const left=x+Math.sin(phase)*9
+      ctx.globalAlpha=.54+.31*Math.cos(phase)
+      ctx.beginPath()
+      ctx.moveTo(left,y)
+      ctx.lineTo(left+width*(.8+.2*Math.sin(phase)),y)
+      ctx.stroke()
+    }
+    // The chimney and lit window sit at fixed points in the cabin artwork.
+    for(let i=0;i<28;i++){
+      const age=(i/28+t*.22)%1
+      const x=1194+age*(Math.sin(age*7-t*1.6)*11+17)
+      dot(x,319-age*65,3+age*9,.32*(1-age))
+    }
+    const glow=ctx.createRadialGradient(1195,363,1,1195,363,23)
+    glow.addColorStop(0,'#fff5c2')
+    glow.addColorStop(1,'#ffb2ea00')
+    ctx.globalAlpha=.6+.25*Math.sin(t*2)
+    ctx.fillStyle=glow
+    ctx.fillRect(1172,340,46,46)
+    ctx.restore()
+  }
   function draw(t){
     if(!ctx) return
     ctx.clearRect(0,0,1440,440)
     ctx.lineCap='round'
+    valley(t)
     ctx.strokeStyle='#fff'
     for(const [i,p] of particles.entries()){
       const phase=t*1.6+p.phase

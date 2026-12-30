@@ -5,7 +5,14 @@ let data=initial(), day=today(), page='Today', month=date(day).getUTCMonth()
 function warning(){ $('#notice').textContent='Browser storage unavailable. Changes may be lost when you close this page.' }
 try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
 data.months ??= {}
-function save(){ try { localStorage.setItem(key,JSON.stringify(data)); return true } catch { warning(); return false } }
+function save(){
+ try {
+   localStorage.setItem(key,JSON.stringify(data))
+   $('#notice').textContent=''
+   updateWritingStatus(true)
+   return true
+ } catch { warning(); updateWritingStatus(false); return false }
+}
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const icons={
  Today:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',
@@ -68,9 +75,41 @@ function moodPicker(){
    `<button title="${name}" aria-label="${name}" data-action="mood:${name}" aria-pressed="${current().mood===name}"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="${path}"/></svg></button>`
  ).join('')+'</div>'
 }
+const prompts=[
+ 'What made you smile today?',
+ 'What would you like to remember about this day?',
+ 'What gave you energy today?',
+ 'Which small win deserves a little celebration?',
+ 'What surprised you today?',
+ 'What would make tomorrow easier?',
+ 'Who made a difference in your day?'
+]
+let promptOffset=0
+const promptText=()=>prompts[(day+promptOffset)%prompts.length]
+function writingStatus(text,saved){
+ const count=(text.match(/\S+/g)||[]).length
+ return `<span>${count} ${count===1?'word':'words'}</span><span>${saved?icon('check')+' Saved on this device':'Not saved'}</span>`
+}
+function updateWritingStatus(saved){
+ const status=$('.writing-status')
+ if(status)status.innerHTML=writingStatus($('textarea[data-field]').value,saved)
+}
 function writing(notes=false){
  const type=notes?'notes':'journal'
- return card(notes?'Notes':'Daily journal',notes?'Notes':'Journal',`<textarea aria-label="${type}" data-field="${type}" rows="${page==='Today'?4:12}" placeholder="${notes?'Capture an idea…':'What’s on your mind today?'}">${esc(notes?data.notes:current().journal)}</textarea>`,notes?'':moodPicker())
+ const text=notes?data.notes:current().journal
+ const input=`<textarea aria-label="${type}" data-field="${type}" rows="${page==='Today'?4:9}" placeholder="${notes?'Capture an idea…':'What’s on your mind today?'}">${esc(text)}</textarea>`
+ if(page==='Today')return card('Daily journal','Journal',input,moodPicker())
+ const mood=notes?'':`<div class="feel"><span>How are you feeling?</span>${moodPicker()}</div>`
+ const prompt=notes?'':`<button class="prompt" data-action="prompt" title="Show another writing prompt">${icon('sparkle')}<span>${promptText()}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>`
+ return `<section class="paper">${mood}${prompt}${input}<div class="writing-status">${writingStatus(text,!$('#notice').textContent)}</div></section>`
+}
+function week(){
+ const first=Math.max(0,Math.min(358,day-3))
+ return '<div class="week" role="group" aria-label="Nearby dates">'+Array.from({length:7},(_,n)=>{
+   const i=first+n
+   const label=fmt(i,{dateStyle:'full'})
+   return `<button data-action="pick:${i}" aria-label="${label}" aria-pressed="${i===day}" title="${label}"><span>${fmt(i,{weekday:'short'})}</span>${date(i).getUTCDate()}</button>`
+ }).join('')+'</div>'
 }
 function calendar(){
  const first=index(month), last=index(month+1)
@@ -106,7 +145,7 @@ function renderJourney(){
  $('.progress').title='2027 journey · '+pct+'% · Open year overview'
  $('.streak').innerHTML=icon('flame')+Planner.streak(data,day)+' day streak'
 }
-let previousPage
+let previousPage,calendarReturn='Today'
 function render(){
  $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
  $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
@@ -123,10 +162,25 @@ function render(){
  Tasks:()=>priority()+list('tasks'),Habits:habits,Journal:()=>writing(),Notes:()=>writing(true),Calendar:calendar,Goals:()=>list('goals'),
  Year:()=>card('2027 at a glance','Year','<div class="months">'+Array.from({length:12},(_,m)=>btn('month:'+m,monthName(m),monthName(m))).join('')+'</div>')
  }
- $('#view').innerHTML=`<div class="hero"><h1>${heading}</h1>${btn('settings','Edit personal details','My word for 2027 is <em>'+esc(data.word)+'</em> '+icon('edit'),'word')}</div><div class="cards ${page==='Today'?'dashboard':''}">${views[page]()}</div>`
+ const view=$('#view')
+ const home=page==='Today'
+ document.body.classList.toggle('in-panel',!home)
+ view.className=home?'':'workspace'
+ if(home){
+   view.innerHTML=`<div class="hero"><h1>${heading}</h1>${btn('settings','Edit personal details','My word for 2027 is <em>'+esc(data.word)+'</em> '+icon('edit'),'word')}</div><div class="cards dashboard">${views.Today()}</div>`
+ }else{
+   const daily=['Tasks','Journal','Habits'].includes(page)
+   const title=page==='Journal'?'Daily journal':heading
+   view.innerHTML=`<div class="sheet" data-page="${page}">
+     ${btn('dismiss','Return to dashboard',icon('remove'),'dismiss')}
+     <h1>${icon('sparkle')}${title}${icon('sparkle')}</h1>
+     ${daily?week():''}
+     <div class="cards">${views[page]()}</div>
+   </div>`
+ }
  if(previousPage!==page){
-   $('#view').classList.add('arrive')
-   if(previousPage && matchMedia('(max-width:930px)').matches)window.scrollTo(0,0)
+   view.classList.add('arrive')
+   if(previousPage)window.scrollTo(0,0)
    previousPage=page
  }
 }
@@ -181,6 +235,12 @@ document.addEventListener('click',event=>{
  closeMenu()
  const d=current()
  switch(action){
+ case 'prompt':
+   promptOffset++
+   $('.prompt span').textContent=promptText()
+   return
+ case 'dismiss':page='Today';break
+ case 'pick':day=Number(type);break
  case 'export':return exportBackup()
  case 'import':return $('#backup').click()
  case 'mood':
@@ -190,12 +250,15 @@ document.addEventListener('click',event=>{
  case 'check-in':return openCheckIn()
  case 'settings':return settings()
  case 'close':return $('dialog').close()
- case 'calendar':case 'Calendar':page='Calendar';month=date(day).getUTCMonth();break
+ case 'calendar':case 'Calendar':
+ calendarReturn=action==='calendar' && ['Journal','Tasks','Habits'].includes(page)?page:'Today'
+ page='Calendar';month=date(day).getUTCMonth();break
  case 'year':page='Year';break
- case 'month':month=Number(type);page='Calendar';break
+ case 'month':calendarReturn='Today';month=Number(type);page='Calendar';break
  case 'forward':month++;break
  case 'back':month--;break
- case 'Today':case 'day':day=type===undefined?today():Number(type);page='Today';break
+ case 'Today':day=today();page='Today';break
+ case 'day':day=Number(type);page=calendarReturn;break
  case 'prev':case 'next':
  day+=action==='prev'?-1:1
  month=date(day).getUTCMonth()
@@ -256,14 +319,18 @@ document.addEventListener('input',({target})=>{
  save()
 })
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape')closeMenu()
+ if(event.key==='Escape' && !$('dialog[open]')){
+   if($('aside.open'))closeMenu()
+   else $('.dismiss')?.click()
+   return
+ }
  if(event.target.closest('input,textarea,dialog,button') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return
  if(event.key==='ArrowLeft')$('[data-action="prev"]').click()
  if(event.key==='ArrowRight')$('[data-action="next"]').click()
 })
 let swipeStart
 $('#view').addEventListener('touchstart',event=>{
- swipeStart=event.touches.length===1 && event.target.closest('.hero') && !event.target.closest('button') ? event.touches[0] : null
+ swipeStart=event.touches.length===1 && event.target.closest('.hero,.week') ? event.touches[0] : null
 },{passive:true})
 $('#view').addEventListener('touchend',event=>{
  if(!swipeStart)return

@@ -25,7 +25,6 @@
  <g id="tree"><use xlink:href="#pine"/><path fill="#282861" opacity=".27" d="M0-76 8-53l-3-1 7 14-5-1 10 17-7-2 10 18-18-3V0H0Z"/></g>
  <g id="grove"><use xlink:href="#tree"/><use xlink:href="#tree" transform="translate(21 3) scale(.7)"/><use xlink:href="#tree" transform="translate(41 -1) scale(1.26)"/><use xlink:href="#tree" transform="translate(65 2) scale(.8)"/></g>
  <g id="woods"><use xlink:href="#grove"/><use xlink:href="#grove" transform="translate(74 -2) scale(.8)"/><use xlink:href="#grove" transform="translate(151 0) scale(1.2)"/></g>
- <path id="cloud" d="M-20 0q3-8 23-8 3-19 25-16 9-26 39-17 29-47 65-2 8 9 8 19 24-1 27 13 26 1 28 11Z"/>
  <g id="flowers"><path stroke="#498d98" stroke-width="1.7" d="M0 0l-3-10M3 1l3-6m14 1 1-9"/><circle cx="-3" cy="-10" r="3.5"/><circle cx="6" cy="-5" r="2.5"/><circle cx="21" cy="-13" r="3"/></g>
 </defs>
 <!-- A pastel sky over the valley -->
@@ -42,14 +41,6 @@
  <circle cx="909" cy="42" r="2"/><circle cx="792" cy="76" r="2.7"/><circle cx="742" cy="103" r="2"/>
  <circle cx="1027" cy="74" r="2"/><circle cx="1021" cy="153" r="1.6"/><circle cx="730" cy="172" r="1.5"/>
  <circle cx="1185" cy="108" r="2.2"/><circle cx="1410" cy="43" r="1.7"/><circle cx="442" cy="80" r="2.5"/>
-</g>
-<g fill="url(#mist)" opacity=".88">
- <use xlink:href="#cloud" transform="translate(25 170) scale(.86)"/>
- <use xlink:href="#cloud" transform="translate(670 158) scale(.55)"/>
- <use xlink:href="#cloud" transform="translate(1224 184) scale(.9)"/>
- <use xlink:href="#cloud" transform="translate(940 218) scale(.66)"/>
- <use xlink:href="#cloud" transform="translate(554 268) scale(.73)"/>
- <use xlink:href="#cloud" transform="translate(1353 130) scale(.47)"/>
 </g>
 <!-- Snowy ridges, with the summit on the trail -->
 <path fill="url(#far)" d="M0 223 200 324 290 276 401 332 475 307 570 333 741 208 849 291 950 268 1050 205 1135 263 1272 186 1440 254V427H0Z"/>
@@ -71,7 +62,6 @@
 </g>
 <!-- Lake, meadow and chalet -->
 <path fill="#a6edf0" d="M0 371Q403 368 850 375L1440 349V720H0Z"/>
-<path stroke="white" stroke-width="2.5" stroke-linecap="round" opacity=".8" d="M609 376h93m8 6h56m-101 5h41m155-10h31m55-4h58m-95 9h67m-179-3h21"/>
 <path fill="url(#meadow)" d="M0 333Q413 339 777 400Q1132 347 1440 345V720H0Z"/>
 <path fill="#96E4D1" d="M0 333Q413 339 777 400Q1132 347 1440 345V376Q1204 368 880 413Q528 366 0 382Z"/>
 <path fill="#d3fff1" opacity=".72" d="M1180 378q-163 6-108 22t-73 59H838q260-40 215-54t127-27"/>
@@ -82,7 +72,6 @@
 </g>
 <g transform="translate(1134 319)">
  <ellipse cx="46" cy="58" rx="72" ry="5" fill="#448fa4" opacity=".45"/>
- <path fill="url(#mist)" d="M59 10q-28-22 3-32t-10-31q55 13 16 36T59 10" opacity=".82"/>
  <path fill="#413263" d="M55 20V1h11v19"/>
  <path fill="#f4d1fa" d="M0 58V30L23 3l24 27v28Z"/>
  <path fill="#8662be" d="M45 30h38v28H45Z"/>
