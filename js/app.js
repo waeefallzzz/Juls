@@ -1,0 +1,157 @@
+const $ = selector => document.querySelector(selector)
+const {date,index,today,initial,entry,toggle} = Planner
+const key = 'daylight.2027.v1'
+let data=initial(), day=today(), page='Today', month=date(day).getUTCMonth()
+function warning(){ $('#notice').textContent='Browser storage unavailable. Changes may be lost when you close this page.' }
+try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
+function save(){ try { localStorage.setItem(key,JSON.stringify(data)) } catch { warning() } }
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const icons={
+ Today:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',
+ Calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
+ Tasks:'M4 12l5 5L20 5M20 12v9H3V4h12',
+ Habits:'M12 21 3 12C-2 4 8 0 12 7 16 0 26 4 21 12Z',
+ Journal:'M5 3h15v18H5q-3-2 0-4h15M4 4v14M9 8h6',
+ Goals:'M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4m0 4 9-9m-4 0v4h4',
+ Notes:'M4 3h16v12l-6 6H4ZM14 21v-6h6M8 8h8m-8 4h5',
+ Year:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',
+ settings:'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM10 2h4l1 3 3 1 3 0 1 4-2 2 2 2-1 4h-3l-3 1-1 3h-4l-1-3-3-1H3l-1-4 2-2-2-2 1-4h3l3-1Z',
+ star:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',
+ edit:'M4 20l1-5L17 3l4 4L9 19ZM14 6l4 4',
+ prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',remove:'M6 6l12 12M6 18 18 6',plus:'M12 5v14M5 12h14',check:'M5 12l5 5 9-10'
+}
+const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`
+const btn = (action,label,body,cls='') => `<button class="${cls}" data-action="${action}" aria-label="${esc(label)}">${body}</button>`
+const fmt=(i,options)=>date(i).toLocaleDateString('en-US',{timeZone:'UTC',...options})
+const monthName=m=>fmt(index(m),{month:'long'})
+const current=()=>entry(data,day)
+const drafts=new Map()
+const draftKey=type=>['priority','tasks'].includes(type)?day+':'+type:type
+function card(title,symbol,body,meta=''){
+ return `<section><div class="heading"><i class="${symbol}">${icon(symbol)}</i><h2>${title}</h2>${meta}</div>${body}</section>`
+}
+function add(type,placeholder,label='Add'){
+ return `<form data-type="${type}"><input required maxlength="180" name="value" value="${esc(drafts.get(draftKey(type))||'')}" aria-label="${placeholder}" placeholder="${placeholder}"><button class="solid">${icon('plus')}${label}</button></form>`
+}
+function row(type,i,label,done){
+ return `<div class="row ${done?'done':''}">${btn('toggle:'+type+':'+i,done?'Mark incomplete':'Mark complete',done?icon('check'):'','box')}<span>${esc(label)}</span>${btn('delete:'+type+':'+i,'Remove '+label,icon('remove'),'small')}</div>`
+}
+function list(type){
+ const goals=type==='goals', items=goals?data.goals:current().tasks
+ return card(goals?'2027 goals':'My tasks',goals?'Goals':'Tasks',
+ add(type,goals?'Add a goal…':'Add a task…')+items.map((t,i)=>row(type,i,t.label,t.done)).join(''),
+ `<small>${items.filter(t=>t.done).length} / ${items.length}</small>`)
+}
+function priority(){
+ const d=current()
+ return card('Top priority','star',d.priority?row('priority',0,d.priority,d.done):add('priority','What matters most today?','Set'))
+}
+function habits(){
+ const checks=current().checks
+ return card('Habits','Habits',data.habits.map((h,i)=>row('habits',i,h,checks.includes(h))).join('')+
+ (page==='Habits'?add('habits','New daily habit…'):btn('Habits','Manage habits','Manage habits','link')),
+ `<small>${checks.length} / ${data.habits.length}</small>`)
+}
+function writing(notes=false){
+ const type=notes?'notes':'journal'
+ return card(notes?'Notes':'Daily journal',notes?'Notes':'Journal',`<textarea aria-label="${type}" data-field="${type}" rows="${page==='Today'?4:12}" placeholder="${notes?'Capture an idea…':'What’s on your mind today?'}">${esc(notes?data.notes:current().journal)}</textarea>`)
+}
+function calendar(){
+ const first=index(month), last=index(month+1)
+ let html='<div class="grid">'+[...'SMTWTFS'].map(s=>'<b>'+s+'</b>').join('')+'<span></span>'.repeat(date(first).getUTCDay())
+ for(let i=first;i<last;i++){
+  const d=data.days[i], marked=d&&(d.priority||d.tasks.length||d.journal||d.checks.length)
+  html+=btn('day:'+i,fmt(i,{dateStyle:'long'}),i-first+1,(i===day?'selected ':'')+(marked?'marked':''))
+ }
+ return card(monthName(month)+' 2027','Calendar',html+'</div>',`<div>${month?btn('back','Previous month',icon('prev')):''}${month<11?btn('forward','Next month',icon('next')):''}</div>`)
+}
+function render(){
+ $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
+ $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
+ for(const [a,disabled] of [['prev',day===0],['next',day===364]]){
+  const el=$('[data-action='+a+']')
+  el.disabled=disabled
+  el.innerHTML=icon(a)
+ }
+ const pct=Math.round((day+1)/365*100)
+ $('.progress').innerHTML=`<span style="--p:${pct}%"></span>Day ${day+1} of 365`
+ const hr=new Date().getHours()
+ const heading=page==='Today'?`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, <em>${esc(data.name)}</em>`:page==='Year'?'Your 2027':page
+ const views={
+ Today:()=>`<div>${priority()}${habits()}</div><div>${list('tasks')}${writing()}</div>`,
+ Tasks:()=>priority()+list('tasks'),Habits:habits,Journal:()=>writing(),Notes:()=>writing(true),Calendar:calendar,Goals:()=>list('goals'),
+ Year:()=>card('2027 at a glance','Year','<div class="months">'+Array.from({length:12},(_,m)=>btn('month:'+m,monthName(m),monthName(m))).join('')+'</div>')
+ }
+ $('#view').innerHTML=`<div class="hero"><h1>${heading}</h1>${btn('settings','Edit personal details','My word for 2027 is <em>'+esc(data.word)+'</em> '+icon('edit'),'word')}</div><div class="cards ${page==='Today'?'dashboard':''}">${views[page]()}</div>`
+}
+$('.settings').innerHTML=icon('settings')+'Settings'
+function settings(){
+ $('dialog').innerHTML=`<form data-type="settings"><h2>Personalize your planner</h2><label>Your name<input name="person" maxlength="24" required value="${esc(data.name)}"></label><label>Word for 2027<input name="word" maxlength="32" required value="${esc(data.word)}"></label><button class="solid">Save changes</button><button type="button" data-action="close">Cancel</button></form>`
+ $('dialog').showModal()
+}
+document.addEventListener('click',event=>{
+ const el=event.target.closest('[data-action]')
+ if(!el)return
+ const [action,type,id]=el.dataset.action.split(':')
+ const d=current()
+ switch(action){
+ case 'settings':return settings()
+ case 'close':return $('dialog').close()
+ case 'calendar':case 'Calendar':page='Calendar';month=date(day).getUTCMonth();break
+ case 'year':page='Year';break
+ case 'month':month=Number(type);page='Calendar';break
+ case 'forward':month++;break
+ case 'back':month--;break
+ case 'Today':case 'day':day=type===undefined?today():Number(type);page='Today';break
+ case 'prev':case 'next':
+ day+=action==='prev'?-1:1
+ month=date(day).getUTCMonth()
+ if(['Notes','Year','Goals'].includes(page)) page='Today'
+ break
+ case 'delete':case 'toggle':{
+ const remove=action==='delete'
+ if(type==='habits'){
+ const habit=data.habits[id]
+ if(remove){
+ if(!confirm('Remove this habit and its history for 2027?'))return
+ data.habits.splice(id,1)
+ for(const e of Object.values(data.days))e.checks=e.checks.filter(h=>h!==habit)
+ }else toggle(d.checks,habit)
+ }else if(type==='priority'){
+ if(remove){d.priority='';d.done=false}else d.done=!d.done
+ }else{
+ const items=type==='tasks'?d.tasks:data.goals
+ if(remove) items.splice(id,1)
+ else items[id].done=!items[id].done
+ }
+ save();break
+ }
+ default:page=action
+ }
+ render()
+})
+document.addEventListener('submit',event=>{
+ event.preventDefault()
+ const form=event.target,type=form.dataset.type,fields=new FormData(form)
+ const value=fields.get('value')?.trim()
+ if(type==='settings'){
+ data.name=fields.get('person').trim()||data.name
+ data.word=fields.get('word').trim()||data.word
+ $('dialog').close()
+ }else if(!value)return
+ else if(type==='priority')current().priority=value
+ else if(type==='habits'){
+ if(data.habits.includes(value))return alert('This habit already exists.')
+ data.habits.push(value)
+ }else (type==='tasks'?current().tasks:data.goals).push({label:value,done:false})
+ drafts.delete(draftKey(type))
+ save();render()
+})
+document.addEventListener('input',({target})=>{
+ if(target.name==='value') drafts.set(draftKey(target.form.dataset.type),target.value)
+ if(target.dataset.field==='journal')current().journal=target.value
+ else if(target.dataset.field==='notes')data.notes=target.value
+ else return
+ save()
+})
+render()
