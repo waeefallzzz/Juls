@@ -270,6 +270,7 @@ const Experience = (() => {
         clearInterval(interval)
         deadline=0
         toast('Focus session complete. Take a stretch!')
+        Reminders.notify('focus','Focus session complete. Take a stretch!')
         celebrate(launcher)
       }
     }

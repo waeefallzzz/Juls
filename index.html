@@ -9,8 +9,10 @@
 <link rel="icon" href="assets/sunrise.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="experience.css">
+<link rel="stylesheet" href="reminders.css">
 <script defer src="js/model.js"></script>
 <script defer src="js/experience.js"></script>
+<script defer src="js/reminders.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -56,13 +58,16 @@
 <main>
 <header><div class="dates"><button data-action="prev" aria-label="Previous day"></button><button data-action="calendar" id="date"></button><button data-action="next" aria-label="Next day"></button></div>
 <div class="stats"><span class="streak" title="Consecutive days with a completed habit, task, or priority"></span>
-<button class="progress" data-action="year"></button></div></header>
+<button class="progress" data-action="year"></button>
+<button id="reminders" data-action="reminders" aria-label="Reminders"></button></div></header>
 <div class="weather" role="group" aria-label="Mountain scenery"></div>
 <div id="view"></div>
 </main>
 </div>
 <dialog></dialog>
 <dialog id="focus"></dialog>
+<dialog id="reminder-dialog" aria-labelledby="reminder-title"></dialog>
+<div id="due" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <input type="file" id="backup" accept=".json,application/json" hidden>
 <div id="notice" role="status"></div>

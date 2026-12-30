@@ -18,6 +18,15 @@ Click the yearly word or Settings to change the name and theme word. Use the dat
 - Select Glow, Rain, Snow or Stars to change the scenery. Settings can pause motion. The planner also respects the device's reduced motion preference.
 - Start a 5, 15, 25 or 50 minute focus timer from the sidebar or clock icon. Close the timer panel to keep planning. Keep the page open to continue the timer.
 
+## Reminders
+
+Use the bell in the header to schedule a one-time, daily or weekly reminder. The bell beside a task or daily priority links the reminder to the item. Completing or deleting that item cancels its alarm.
+
+- Set a local date and time, or use a quick time button. Snooze a due reminder for ten minutes or dismiss it to advance to the next occurrence.
+- In-planner alerts work without permission. Select **Enable** in Reminders to request browser notifications on a supported device. A test alert confirms the setting. Browser notifications can include the reminder text and focus timer completions.
+- Keep the page open. Inactive tabs can delay alerts. Missed reminders appear when you reopen the planner. To use your calendar for alerts with the page closed, choose **Save to calendar** and import the downloaded ICS file. Review alert settings in the calendar app. Calendar copies are independent of the planner.
+- JSON backups include reminders. Notification permission and alert preferences stay on each device.
+
 ## Project structure
 
 | File | Responsibility |
@@ -28,6 +37,9 @@ Click the yearly word or Settings to change the name and theme word. Use the dat
 | js/model.js | Date calculations, default profile, and daily data |
 | js/app.js | View functions, event handling, and persistence |
 | js/experience.js | Animated trail, weather canvas, confetti and focus timer |
+| js/reminders.js | Reminder scheduling, snoozes, calendar files and browser notification preferences |
+| notification-worker.js | Notification clicks on supported browsers |
+| reminders.css | Reminder controls and paper texture |
 | experience.css | Interactive controls, animation and responsive adjustments |
 | tests/model.test.js | Calendar and data tests |
 

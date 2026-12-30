@@ -1,6 +1,27 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const p=require('../js/model')
+test('reminders retain their original local time after snoozing and missed dates',()=>{
+ const at=new Date(2027,0,1,9,15).getTime()
+ const now=new Date(2027,0,10,10).getTime()
+ assert.equal(p.nextOccurrence({at,repeat:'once'},now),null)
+ assert.equal(p.nextOccurrence({at,repeat:'daily',snooze:now},now),new Date(2027,0,11,9,15).getTime())
+ assert.equal(p.nextOccurrence({at,repeat:'weekly'},now),new Date(2027,0,15,9,15).getTime())
+})
+test('reminders and task alarms survive a backup, with old backups still supported',()=>{
+ const data=p.initial()
+ const alert={at:Date.UTC(2027,0,3),id:'abc-88',label:'Check planner',repeat:'once'}
+ data.reminders.push(alert)
+ const d=p.entry(data,1)
+ d.mood=''
+ d.tasks.push({label:'Call',done:false,alert:{...alert,id:'task-1'}})
+ const restore=()=>p.restore({format:'daylight-2027',data})
+ assert.deepEqual(restore(),data)
+ alert.id='invalid"'
+ assert.throws(restore)
+ delete data.reminders
+ assert.deepEqual(restore().reminders,[])
+})
 test('Juls replaces the previous default while preserving custom names and entries',()=>{
  assert.equal(p.initial().name,'Juls')
  assert.equal(p.profileName({name:'Julianne'}),'Julianne')

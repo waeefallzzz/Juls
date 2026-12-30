@@ -1,0 +1,107 @@
+/* Tile the grain over the illustration and paper, with the text above it. */
+.scene::after, :is(aside,.sheet,section,dialog)::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:url(assets/grain.svg) repeat; border-radius:inherit;
+}
+.scene::after { mix-blend-mode:soft-light; opacity:.95 }
+:is(aside,.sheet,section,dialog)::before { z-index:-1; opacity:.55; mix-blend-mode:multiply }
+.sheet section::before { content:none }
+section,.sheet { position:relative; isolation:isolate }
+.paper textarea,.card-Journal textarea,.card-Notes textarea { background-image:
+  url(assets/grain.svg),repeating-linear-gradient(transparent 0 31px,#aaa3c845 31px 32px) }
+.card-Journal textarea,.card-Notes textarea { background-image:url(assets/grain.svg) }
+
+#reminders {
+  position:relative; background:#fffcffad; border:1px solid #ffffff98; border-radius:40px;
+  padding:8px 14px; gap:7px; font-weight:600; min-height:38px;
+}
+#reminders:hover { background:#fff }
+#reminders b {
+  font-size:11px; min-width:19px; line-height:19px; border-radius:12px;
+  background:var(--action); color:white; padding-inline:4px;
+}
+#reminders.ringing b { background:#9b367f }
+#reminders svg,.alarm-button svg { fill:#e0d3ff }
+#reminders.ringing svg,.armed svg { fill:var(--pink) }
+.alarm-button { padding:7px; flex:none }
+.alarm-button.armed { background:#ffe1f1 }
+.row time { display:block; font-size:12px; color:#63477d; font-weight:500 }
+#reminder-dialog {
+  width:min(490px,94vw); max-height:90dvh; overflow:auto; flex-direction:column;
+  background:linear-gradient(145deg,#fff,#f2edff 50%,#dcfff7); box-shadow:0 30px 90px #2c245738;
+  padding:24px; isolation:isolate;
+}
+.reminder-heading,.alarm-toolbar,.notification-settings,.due-title { display:flex; align-items:center; gap:12px }
+.reminder-heading { margin-bottom:15px }
+.reminder-heading h2 { font-size:28px }
+.reminder-heading i { background:#fbd3f3 }
+.reminder-heading i svg { fill:#ff99df }
+.notification-settings {
+  justify-content:space-between; padding:13px; border-radius:17px;
+  background:#ffffffa8; font-size:14px;
+}
+.notification-settings p,.alarm-hint,.alarm-empty p {
+  margin:4px 0 0; font-weight:400; line-height:1.45; font-size:13px; color:#534f71;
+}
+.notification-settings button { background:#bcf3e7; white-space:nowrap; font-size:13px; font-weight:600 }
+.notification-settings button:hover { background:var(--mint) }
+.alarm-toolbar { justify-content:space-between; margin:20px 0 10px }
+.alarm-toolbar .solid { font-size:14px; padding:10px 14px }
+.alarm-list { list-style:none; padding:0; margin:0 0 14px }
+.alarm-list li { padding:13px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.alarm-list time { display:block; font-size:13px; color:#534f71; margin:2px 0 8px }
+.alarm-list .overdue time { color:#932658; font-weight:600 }
+.alarm-actions { display:flex; gap:6px; flex-wrap:wrap }
+.alarm-actions button { background:#ffffffc2; padding:7px 10px; font-size:13px; font-weight:600 }
+.alarm-actions button:hover { background:#e6d9ff }
+.alarm-actions [data-alarm="remove"] { color:#913762 }
+.alarm-actions [data-alarm="snooze"] { background:#c5efe4 }
+.alarm-empty {
+  text-align:center; padding:22px 0 26px; margin:10px auto; border-radius:15px;
+  background:radial-gradient(#b3a5dd58 1px,transparent 1px) 0 0/12px 12px;
+}
+.alarm-empty svg { margin:0 auto 9px; width:32px; height:32px; fill:#bc9fff; stroke:#655198 }
+#alarm-form { gap:12px }
+#alarm-form label { font-size:14px; font-weight:600 }
+#alarm-form input,#alarm-form select {
+  display:block; box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+  height:45px; background:#fffd; color:var(--ink); border:1px solid #534c861e;
+  border-radius:12px; padding:9px 11px; margin-top:5px; font-size:16px; font-weight:400;
+}
+#alarm-form .presets button { flex:auto }
+.alarm-error { font-size:14px; color:#942346 }
+.alarm-error:empty { display:none }
+#due:not(:empty) {
+  position:fixed; right:22px; bottom:22px; max-height:65vh; overflow:auto; z-index:12;
+  width:min(380px,calc(100vw - 32px)); padding:18px 20px; border:1px solid #fff;
+  border-radius:20px; background:linear-gradient(130deg,#fff,#eee9ff); box-shadow:0 15px 55px #27205638;
+}
+.due-title svg { fill:#ff93de }
+#due p { overflow-wrap:anywhere; margin:8px 0 13px }
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.still) .ringing svg { animation:chime 3s infinite; transform-origin:50% 15% }
+  body:not(.still) #due:not(:empty) { animation:arrive .3s both }
+}
+@keyframes chime { 0%,18%,100% { transform:rotate(0) } 4%,12% { transform:rotate(-18deg) } 8%,16% { transform:rotate(18deg) } }
+@media(max-width:1120px) {
+  #reminders span { display:none }
+  #reminders { padding:8px 10px }
+}
+@media(max-width:700px) {
+  #reminders { padding:7px; min-width:34px; min-height:34px }
+  #reminders b { position:absolute; top:-4px; right:-4px; min-width:16px; line-height:16px }
+  .stats { gap:5px }
+  .row { gap:7px }
+  #due:not(:empty) { right:16px; bottom:16px }
+  .alarm-actions button { min-height:38px }
+  #reminder-dialog { padding:18px }
+}
+@media(max-width:445px) {
+  .progress { display:none }
+  header { justify-content:space-between }
+  #date { font-size:14px }
+  .notification-settings { flex-wrap:wrap; gap:7px }
+  .alarm-toolbar { font-size:13px }
+  .alarm-toolbar .solid { font-size:13px; padding:9px }
+  #alarm-form .presets button { font-size:12px; padding-inline:6px }
+}

@@ -5,6 +5,7 @@ let data=initial(), day=today(), page='Today', month=date(day).getUTCMonth()
 function warning(){ $('#notice').textContent='Browser storage unavailable. Changes may be lost when you close this page.' }
 try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
 data.months ??= {}
+data.reminders ??= []
 data.name=Planner.profileName(data)
 data.profileVersion=2
 function save(){
@@ -17,6 +18,7 @@ function save(){
 }
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const icons={
+ bell:'M18 10a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21q2 2 4 0M12 2v2',
  Today:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',
  Calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
  Tasks:'M4 12l5 5L20 5M20 12v9H3V4h12',
@@ -47,7 +49,11 @@ function add(type,placeholder,label='Add'){
  return `<form data-type="${type}"><input required maxlength="180" name="value" value="${esc(drafts.get(draftKey(type))||'')}" aria-label="${placeholder}" placeholder="${placeholder}"><button class="solid">${label==='Add'?icon('plus'):''}${label}</button></form>`
 }
 function row(type,i,label,done){
- return `<div class="row ${done?'done':''}">${btn('toggle:'+type+':'+i,done?'Mark incomplete':'Mark complete',done?icon('check'):'','box')}<span>${esc(label)}</span>${btn('delete:'+type+':'+i,'Remove '+label,icon('remove'),'small')}</div>`
+ const owner=type==='priority'?current():type==='tasks'?current().tasks[i]:null
+ const alarm=owner?.alert
+ const time=alarm?'<time>'+esc(Reminders.when(alarm))+'</time>':''
+ const bell=owner&&!done?btn('remind:'+type+':'+i,(alarm?'Edit':'Set')+' reminder for '+label,icon('bell'),'alarm-button'+(alarm?' armed':'')):''
+ return `<div class="row ${done?'done':''}">${btn('toggle:'+type+':'+i,done?'Mark incomplete':'Mark complete',done?icon('check'):'','box')}<span>${esc(label)}${time}</span>${bell}${btn('delete:'+type+':'+i,'Remove '+label,icon('remove'),'small')}</div>`
 }
 function list(type){
  const goals=type==='goals', items=goals?data.goals:current().tasks
@@ -117,7 +123,7 @@ function calendar(){
  const first=index(month), last=index(month+1)
  let html='<div class="grid">'+[...'SMTWTFS'].map(s=>'<b>'+s+'</b>').join('')+'<span></span>'.repeat(date(first).getUTCDay())
  for(let i=first;i<last;i++){
-  const d=data.days[i], marked=d&&(d.priority||d.tasks.length||d.journal||d.mood||d.checks.length)
+  const d=data.days[i], marked=Reminders.onDay(i)||d&&(d.priority||d.tasks.length||d.journal||d.mood||d.checks.length)
   html+=btn('day:'+i,fmt(i,{dateStyle:'long'}),i-first+1,(i===day?'selected ':'')+(marked?'marked':''))
  }
  return card(monthName(month)+' 2027','Calendar',html+'</div>',`<div>${month?btn('back','Previous month',icon('prev')):''}${month<11?btn('forward','Next month',icon('next')):''}</div>`)
@@ -149,6 +155,7 @@ function renderJourney(){
 }
 let previousPage,calendarReturn='Today'
 function render(){
+ Reminders.refresh()
  $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
  $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
  for(const [a,disabled] of [['prev',day===0],['next',day===364]]){
@@ -237,6 +244,8 @@ document.addEventListener('click',event=>{
  closeMenu()
  const d=current()
  switch(action){
+ case 'reminders':return Reminders.open()
+ case 'remind':return Reminders.edit(type==='priority'?d:d.tasks[id])
  case 'prompt':
    promptOffset++
    $('.prompt span').textContent=promptText()
@@ -277,9 +286,11 @@ document.addEventListener('click',event=>{
  for(const e of Object.values(data.days))e.checks=e.checks.filter(h=>h!==habit)
  }else toggle(d.checks,habit)
  }else if(type==='priority'){
+ delete d.alert
  if(remove){d.priority='';d.done=false}else d.done=!d.done
  }else{
  const items=type==='tasks'?d.tasks:data.goals
+ delete items[id].alert
  if(remove) items.splice(id,1)
  else items[id].done=!items[id].done
  }
@@ -290,6 +301,7 @@ document.addEventListener('click',event=>{
  render()
 })
 document.addEventListener('submit',event=>{
+ if(event.target.closest('#reminder-dialog'))return
  event.preventDefault()
  const form=event.target,type=form.dataset.type,fields=new FormData(form)
  const value=fields.get('value')?.trim()
@@ -341,4 +353,5 @@ $('#view').addEventListener('touchend',event=>{
  swipeStart=null
  if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*2)$(dx>0?'[data-action="prev"]':'[data-action="next"]').click()
 },{passive:true})
+Reminders.init()
 render()

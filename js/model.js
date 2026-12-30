@@ -10,7 +10,7 @@ const Planner = (() => {
     return profile.name==='Ralph' && profile.profileVersion!==2 ? defaultName : profile.name
   }
   function initial() {
-    return {name:defaultName, profileVersion:2, word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:''}
+    return {name:defaultName, profileVersion:2, word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:'',reminders:[]}
   }
   function entry(data,i) {
     return data.days[i] ??= {priority:'',done:false,tasks:[],checks:[],journal:''}
@@ -29,14 +29,33 @@ const Planner = (() => {
     }
     return total
   }
+  function nextOccurrence(reminder,now=Date.now()) {
+    if(reminder.repeat==='once') return null
+    const next=new Date(reminder.at)
+    const days=reminder.repeat==='daily'?1:7
+    do { next.setDate(next.getDate()+days) } while(next.getTime()<=now)
+    return next.getTime()
+  }
   // Rebuild an imported backup from known fields before replacing the current planner.
   function restore(raw) {
     function check(ok) { if(!ok) throw new Error('Invalid Daylight backup') }
     const str=value=>{ check(typeof value==='string'); return value }
     const flag=value=>{ check(typeof value==='boolean'); return value }
-    function items(list) {
+    const ids=new Set()
+    function reminder(r) {
+      check(typeof r.id==='string' && /^[a-z0-9-]{1,80}$/i.test(r.id) && !ids.has(r.id))
+      ids.add(r.id)
+      const stamp=n=>Number.isSafeInteger(n) && n>0 && n<4102444800000
+      check(stamp(r.at) && ['once','daily','weekly'].includes(r.repeat))
+      check(str(r.label).trim() && r.label.length<=180)
+      const result={id:r.id,label:r.label,at:r.at,repeat:r.repeat}
+      if(r.snooze!=null){check(stamp(r.snooze)); result.snooze=r.snooze}
+      return result
+    }
+    function items(list,allowAlarms=false) {
       check(Array.isArray(list))
-      return list.map(t=>({label:str(t.label),done:flag(t.done)}))
+      return list.map(t=>({label:str(t.label),done:flag(t.done),
+        ...(allowAlarms && t.alert && !t.done ? {alert:reminder(t.alert)} : {})}))
     }
     function records(obj,max,build) {
       check(obj && typeof obj==='object' && !Array.isArray(obj))
@@ -50,12 +69,14 @@ const Planner = (() => {
     const habits=d.habits.map(str)
     const days=records(d.days,365,r=>{
       check(!r.mood || ['great','good','okay','low','rough'].includes(r.mood))
-      return {priority:str(r.priority),done:flag(r.done),tasks:items(r.tasks),
+      return {priority:str(r.priority),done:flag(r.done),tasks:items(r.tasks,true),
+        ...(r.alert && r.priority && !r.done ? {alert:reminder(r.alert)} : {}),
         journal:str(r.journal),mood:r.mood||'',checks:r.checks.map(str).filter(h=>habits.includes(h))}
     })
     const months=records(d.months,12,r=>({focus:str(r.focus),reflection:str(r.reflection)}))
-    return {name:str(profileName(d)),profileVersion:2,word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months}
+    const reminders=(d.reminders??[]).map(reminder)
+    return {name:str(profileName(d)),profileVersion:2,word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months,reminders}
   }
-  return {date,index,today,initial,profileName,entry,toggle,streak,restore}
+  return {date,index,today,initial,profileName,entry,toggle,streak,restore,nextOccurrence}
 })()
 if(typeof module !== 'undefined') module.exports=Planner
