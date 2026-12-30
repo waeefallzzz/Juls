@@ -6,7 +6,7 @@ const Planner = (() => {
     return Math.min(364,Math.max(0,(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-start)/day))
   }
   function initial() {
-    return {name:'Ralph', word:'Growth', days:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:''}
+    return {name:'Ralph', word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:''}
   }
   function entry(data,i) {
     return data.days[i] ??= {priority:'',done:false,tasks:[],checks:[],journal:''}
@@ -16,6 +16,15 @@ const Planner = (() => {
     if(i<0) array.push(item)
     else array.splice(i,1)
   }
-  return {date,index,today,initial,entry,toggle}
+  function streak(data,i) {
+    let total=0
+    for(;i>=0;i--){
+      const d=data.days[i]
+      if(!d || !(d.done || d.checks.length || d.tasks.some(t=>t.done))) break
+      total++
+    }
+    return total
+  }
+  return {date,index,today,initial,entry,toggle,streak}
 })()
 if(typeof module !== 'undefined') module.exports=Planner

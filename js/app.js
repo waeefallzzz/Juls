@@ -4,6 +4,7 @@ const key = 'daylight.2027.v1'
 let data=initial(), day=today(), page='Today', month=date(day).getUTCMonth()
 function warning(){ $('#notice').textContent='Browser storage unavailable. Changes may be lost when you close this page.' }
 try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
+data.months ??= {}
 function save(){ try { localStorage.setItem(key,JSON.stringify(data)) } catch { warning() } }
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const icons={
@@ -17,6 +18,9 @@ const icons={
  Year:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',
  settings:'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM10 2h4l1 3 3 1 3 0 1 4-2 2 2 2-1 4h-3l-3 1-1 3h-4l-1-3-3-1H3l-1-4 2-2-2-2 1-4h3l3-1Z',
  star:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',
+ sparkle:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6',
+ flame:'M10 3c5 2 7 6 6 10q3-1 3-4c6 12-9 18-14 9Q2 13 7 8q0 4 2 4 3-4 1-9Z',
+ arrow:'M4 12h16m-6-6 6 6-6 6',
  edit:'M4 20l1-5L17 3l4 4L9 19ZM14 6l4 4',
  prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',remove:'M6 6l12 12M6 18 18 6',plus:'M12 5v14M5 12h14',check:'M5 12l5 5 9-10'
 }
@@ -28,10 +32,10 @@ const current=()=>entry(data,day)
 const drafts=new Map()
 const draftKey=type=>['priority','tasks'].includes(type)?day+':'+type:type
 function card(title,symbol,body,meta=''){
- return `<section><div class="heading"><i class="${symbol}">${icon(symbol)}</i><h2>${title}</h2>${meta}</div>${body}</section>`
+ return `<section class="card-${symbol}"><div class="heading"><i class="${symbol}">${icon(symbol)}</i><h2>${title}</h2>${meta}</div>${body}</section>`
 }
 function add(type,placeholder,label='Add'){
- return `<form data-type="${type}"><input required maxlength="180" name="value" value="${esc(drafts.get(draftKey(type))||'')}" aria-label="${placeholder}" placeholder="${placeholder}"><button class="solid">${icon('plus')}${label}</button></form>`
+ return `<form data-type="${type}"><input required maxlength="180" name="value" value="${esc(drafts.get(draftKey(type))||'')}" aria-label="${placeholder}" placeholder="${placeholder}"><button class="solid">${label==='Add'?icon('plus'):''}${label}</button></form>`
 }
 function row(type,i,label,done){
  return `<div class="row ${done?'done':''}">${btn('toggle:'+type+':'+i,done?'Mark incomplete':'Mark complete',done?icon('check'):'','box')}<span>${esc(label)}</span>${btn('delete:'+type+':'+i,'Remove '+label,icon('remove'),'small')}</div>`
@@ -44,7 +48,7 @@ function list(type){
 }
 function priority(){
  const d=current()
- return card('Top priority','star',d.priority?row('priority',0,d.priority,d.done):add('priority','What matters most today?','Set'))
+ return card('Daily priority','star',d.priority?row('priority',0,d.priority,d.done):add('priority','What matters most today?','Set'))
 }
 function habits(){
  const checks=current().checks
@@ -65,6 +69,39 @@ function calendar(){
  }
  return card(monthName(month)+' 2027','Calendar',html+'</div>',`<div>${month?btn('back','Previous month',icon('prev')):''}${month<11?btn('forward','Next month',icon('next')):''}</div>`)
 }
+function checkIn(){
+ const m=date(day).getUTCMonth()
+ const saved=data.months[m]
+ return `<section class="check-in"><i>${icon('sparkle')}</i>
+   <div><h2>${monthName(m)} check-in</h2>
+   <p>${esc(saved?.focus || 'Set a focus and reflect on the month.')}</p></div>
+   ${btn('check-in','Open monthly check-in',(saved?'Review':'Begin')+icon('arrow'),'solid')}</section>`
+}
+function openCheckIn(){
+ const m=date(day).getUTCMonth()
+ const {focus='',reflection=''}=data.months[m] || {}
+ $('dialog').innerHTML=`<form data-type="check-in"><h2>${monthName(m)} check-in</h2>
+   <label>My focus this month<input name="focus" maxlength="120" placeholder="One thing to make time for…" value="${esc(focus)}"></label>
+   <label>Reflection<textarea name="reflection" rows="5" placeholder="What went well? What would I change?">${esc(reflection)}</textarea></label>
+   <button class="solid">Save check-in</button><button type="button" data-action="close">Cancel</button></form>`
+ $('dialog').showModal()
+}
+const trail=$('#trail')
+$('#climbed').setAttribute('d',trail.getAttribute('d'))
+function renderJourney(){
+ const ratio=day/364
+ const pct=Math.floor(ratio*100)
+ const point=trail.getPointAtLength(trail.getTotalLength()*ratio)
+ const hiker=$('.hiker')
+ hiker.classList.toggle('near-summit',point.y<195)
+ hiker.style.left=point.x/1440*100+'%'
+ hiker.style.top=point.y/720*100+'%'
+ $('.hiker span').textContent=pct+'%'
+ $('#climbed').setAttribute('stroke-dasharray',ratio+' 1')
+ $('.progress').innerHTML=`<span style="--p:${pct}%"></span>Day ${day+1} of 365`
+ $('.progress').title='2027 journey · '+pct+'% · Open year overview'
+ $('.streak').innerHTML=icon('flame')+Planner.streak(data,day)+' day streak'
+}
 function render(){
  $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
  $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
@@ -73,12 +110,11 @@ function render(){
   el.disabled=disabled
   el.innerHTML=icon(a)
  }
- const pct=Math.round((day+1)/365*100)
- $('.progress').innerHTML=`<span style="--p:${pct}%"></span>Day ${day+1} of 365`
+ renderJourney()
  const hr=new Date().getHours()
  const heading=page==='Today'?`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, <em>${esc(data.name)}</em>`:page==='Year'?'Your 2027':page
  const views={
- Today:()=>`<div>${priority()}${habits()}</div><div>${list('tasks')}${writing()}</div>`,
+ Today:()=>checkIn()+priority()+list('tasks')+habits()+writing(),
  Tasks:()=>priority()+list('tasks'),Habits:habits,Journal:()=>writing(),Notes:()=>writing(true),Calendar:calendar,Goals:()=>list('goals'),
  Year:()=>card('2027 at a glance','Year','<div class="months">'+Array.from({length:12},(_,m)=>btn('month:'+m,monthName(m),monthName(m))).join('')+'</div>')
  }
@@ -93,8 +129,15 @@ document.addEventListener('click',event=>{
  const el=event.target.closest('[data-action]')
  if(!el)return
  const [action,type,id]=el.dataset.action.split(':')
+ if(action==='menu'){
+   el.setAttribute('aria-expanded',$('aside').classList.toggle('open'))
+   return
+ }
+ $('aside').classList.remove('open')
+ $('.menu').setAttribute('aria-expanded','false')
  const d=current()
  switch(action){
+ case 'check-in':return openCheckIn()
  case 'settings':return settings()
  case 'close':return $('dialog').close()
  case 'calendar':case 'Calendar':page='Calendar';month=date(day).getUTCMonth();break
@@ -134,7 +177,13 @@ document.addEventListener('submit',event=>{
  event.preventDefault()
  const form=event.target,type=form.dataset.type,fields=new FormData(form)
  const value=fields.get('value')?.trim()
- if(type==='settings'){
+ if(type==='check-in'){
+ const m=date(day).getUTCMonth()
+ const focus=fields.get('focus').trim(), reflection=fields.get('reflection').trim()
+ if(focus || reflection) data.months[m]={focus,reflection}
+ else delete data.months[m]
+ $('dialog').close()
+ }else if(type==='settings'){
  data.name=fields.get('person').trim()||data.name
  data.word=fields.get('word').trim()||data.word
  $('dialog').close()

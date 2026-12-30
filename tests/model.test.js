@@ -22,3 +22,14 @@ test('daily records stay separate after saving',()=>{
  p.toggle(p.entry(copy,0).checks,'Drink water')
  assert.deepEqual(p.entry(copy,0).checks,[])
 })
+test('streak counts once per day and stops at a gap',()=>{
+ const data=p.initial()
+ p.entry(data,0).done=true
+ p.entry(data,2).checks.push('Drink water')
+ p.entry(data,3).tasks.push({label:'Plan',done:true})
+ p.entry(data,3).done=true
+ assert.equal(p.streak(data,0),1)
+ assert.equal(p.streak(data,1),0)
+ assert.equal(p.streak(data,3),2)
+ assert.equal(p.streak(data,4),0)
+})
