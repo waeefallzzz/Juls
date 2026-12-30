@@ -18,7 +18,7 @@ const Experience = (() => {
   } catch {}
   const motion=()=>!paused && !reduced.matches
   const landscape=by('.landscape')
-  // Move the illustration and trail together so the hiker stays on the path.
+  // Shift the view outside the window independently of the reader.
   window.addEventListener('pointermove',event=>{
     if(event.pointerType!=='mouse' || !motion() || innerWidth<931)return
     const x=(.5-event.clientX/innerWidth)*16
@@ -52,11 +52,10 @@ const Experience = (() => {
     ctx.arc(x,y,r,0,2*Math.PI)
     ctx.fill()
   }
-  // All layers use the valley illustration's coordinates, including the trail.
+  // Weather drifts behind the reader and desk.
   const cloud=new Path2D('M-20 0q3-8 23-8 3-19 25-16 9-26 39-17 29-47 65-2 8 9 8 19 24-1 27 13 26 1 28 11Z')
   const clouds=[[25,170,.86,6],[670,134,.55,9],[1224,184,.9,5],[955,186,.5,7],[474,242,.73,8],[1353,130,.47,11],[221,92,.39,4]]
-  const ripples=[[648,375,38],[724,379,45],[775,385,52],[856,378,32],[686,381,19],[805,380,24],[749,390,21]]
-  function valley(t){
+  function scenery(t){
     ctx.save()
     const mist=ctx.createLinearGradient(0,-62,0,0)
     mist.addColorStop(0,'#ffffff')
@@ -87,36 +86,13 @@ const Experience = (() => {
         ctx.stroke()
       }
     }
-    ctx.strokeStyle='white'
-    ctx.lineWidth=2.2
-    for(const [x,y,width] of ripples){
-      const phase=t*1.4+x
-      const left=x+Math.sin(phase)*9
-      ctx.globalAlpha=.54+.31*Math.cos(phase)
-      ctx.beginPath()
-      ctx.moveTo(left,y)
-      ctx.lineTo(left+width*(.8+.2*Math.sin(phase)),y)
-      ctx.stroke()
-    }
-    // The chimney and lit window sit at fixed points in the cabin artwork.
-    for(let i=0;i<28;i++){
-      const age=(i/28+t*.22)%1
-      const x=1194+age*(Math.sin(age*7-t*1.6)*11+17)
-      dot(x,319-age*65,3+age*9,.32*(1-age))
-    }
-    const glow=ctx.createRadialGradient(1195,363,1,1195,363,23)
-    glow.addColorStop(0,'#fff5c2')
-    glow.addColorStop(1,'#ffb2ea00')
-    ctx.globalAlpha=.6+.25*Math.sin(t*2)
-    ctx.fillStyle=glow
-    ctx.fillRect(1172,340,46,46)
     ctx.restore()
   }
   function draw(t){
     if(!ctx) return
     ctx.clearRect(0,0,1440,440)
     ctx.lineCap='round'
-    valley(t)
+    scenery(t)
     ctx.strokeStyle='#fff'
     for(const [i,p] of particles.entries()){
       const phase=t*1.6+p.phase
@@ -202,41 +178,6 @@ const Experience = (() => {
   }).observe(canvas)
   apply()
 
-  const trail=by('#trail'), length=trail.getTotalLength()
-  by('#climbed').setAttribute('d',trail.getAttribute('d'))
-  let position, destination, walkFrame
-  function place(ratio){
-    position=ratio
-    const point=trail.getPointAtLength(length*ratio)
-    const hiker=by('.hiker')
-    hiker.classList.toggle('near-summit',point.y<195)
-    hiker.style.left=point.x/1440*100+'%'
-    hiker.style.top=point.y/720*100+'%'
-    by('.hiker span').textContent=Math.floor(ratio*100)+'%'
-    by('#climbed').setAttribute('stroke-dasharray',ratio+' 1')
-  }
-  function walk(to){
-    if(destination===to)return
-    destination=to
-    cancelAnimationFrame(walkFrame)
-    const hiker=by('.hiker')
-    hiker.classList.remove('walking')
-    if(!motion() || position===undefined)return place(to)
-    const start=performance.now(), from=position
-    const duration=320+Math.abs(to-from)*1050
-    hiker.classList.add('walking')
-    function step(now){
-      const t=motion()?Math.min(1,Math.max(0,(now-start)/duration)):1
-      if(t===1){
-        hiker.classList.remove('walking')
-        place(to)
-        return
-      }
-      place(from+(to-from)*t*t*(3-2*t))
-      walkFrame=requestAnimationFrame(step)
-    }
-    walkFrame=requestAnimationFrame(step)
-  }
   function celebrate(el){
     if(!motion() || !el.animate)return
     const {left,top,width,height}=el.getBoundingClientRect()
@@ -313,5 +254,5 @@ const Experience = (() => {
     updateTimer()
   })
   updateTimer()
-  return {walk,celebrate,toast,motion,paused:()=>paused,pause:value=>{paused=value;store()}}
+  return {celebrate,toast,motion,paused:()=>paused,pause:value=>{paused=value;store()}}
 })()

@@ -2,13 +2,14 @@
 
 [Open Daylight](https://julsplanner.vercel.app/) or open **index.html** locally. No installation or build step is needed.
 
-![Daylight planner with an illustrated mountain trail](Daylight-preview.png)
+![Daylight planner with a girl reading at a window](Daylight-preview.png)
 
 Click the yearly word or Settings to change the name and theme word. Use the date arrows to move one day, or choose a month in Year overview and select a date. Today returns to the current local date, limited to January 1 through December 31, 2027.
 
 - Priority, tasks, habit checkmarks, and journal entries belong to the selected date. Calendar dots indicate days with entries.
 - Each month has its own check-in. Select **Begin** or **Review** to record a focus and reflection. Clearing both fields and saving removes the check-in.
-- The hiker moves with the selected date, from January 1 at the start of the trail to December 31 at the summit. The streak counts consecutive days ending on the selected date with a completed priority, task, or habit.
+- Each day turns a page in the illustrated book. January 1 is page 1 and December 31 is page 365. Tap the book to advance one day or drag the page slider to jump to another date.
+- The streak counts consecutive days ending on the selected date with a completed priority, task, or habit.
 - Habit names, goals, and notes apply across the year. Removing a habit also removes its history after confirmation.
 - Use Set or Add to commit a list entry. Journal and notes save as you type.
 - Choose a face beside Daily journal to record a mood. Select it again to clear it.
@@ -17,6 +18,12 @@ Click the yearly word or Settings to change the name and theme word. Use the dat
 - Swipe across the scenery to change dates on a phone. On a keyboard use the left and right arrows outside of controls.
 - Select Glow, Rain, Snow or Stars to change the scenery. Settings can pause motion. The planner also respects the device's reduced motion preference.
 - Start a 5, 15, 25 or 50 minute focus timer from the sidebar or clock icon. Close the timer panel to keep planning. Keep the page open to continue the timer.
+
+## Reading
+
+Open **Reading** in the sidebar or use the bookshelf shortcut under the greeting. Add a title, total pages and your current page. Author, rating and notes are optional. Page 0 puts a book on **Want to read**. Select **Start reading** or **Update page** to save your place. Saving the last page moves the book to **Finished**.
+
+Your bookshelf is independent of the story calendar. Changing the planner date never changes your reading progress. Books, notes and ratings are saved locally and included in JSON backups.
 
 ## Reminders
 
@@ -33,10 +40,12 @@ Use the bell in the header to schedule a one-time, daily or weekly reminder. The
 | --- | --- |
 | index.html | App shell, navigation, and settings dialog |
 | style.css | Theme, typography, responsive layouts, and the mint, blue, violet, and pink palette |
-| assets/valley.svg | Editable landscape |
+| assets/window.svg | Illustrated window and skyline |
+| js/reader-art.js | Animated reader, book and cat |
+| js/reading.js and reading.css | Bookshelf, progress tracking and reading nook layout |
 | js/model.js | Date calculations, default profile, and daily data |
 | js/app.js | View functions, event handling, and persistence |
-| js/experience.js | Animated trail, weather canvas, confetti and focus timer |
+| js/experience.js | Weather canvas, confetti and focus timer |
 | js/reminders.js | Reminder scheduling, snoozes, calendar files and browser notification preferences |
 | notification-worker.js | Notification clicks on supported browsers |
 | reminders.css | Reminder controls and paper texture |

@@ -19,7 +19,6 @@ main { position:relative }
 .weather button[aria-pressed=true],.durations button[aria-pressed=true] { background:var(--action); color:#fff }
 .weather svg { width:18px; height:18px }
 .weather button:hover svg { transform:scale(1.13) }
-.hiker.walking svg { animation:hop .28s ease-in-out infinite }
 .confetti { pointer-events:none; position:fixed; z-index:8; width:6px; height:9px; border-radius:4px }
 #toast:not(:empty) {
   position:fixed; z-index:9; bottom:24px; left:50%; transform:translateX(-50%);
@@ -123,8 +122,6 @@ aside { min-height:646px }
   .dashboard .solid svg { display:none }
 }
 @keyframes arrive { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
-@keyframes hop { 50% { transform:translateY(-4px) rotate(-5deg) } }
-@keyframes breathe { 50% { transform:translateY(-3px) } }
 @keyframes check { 45% { transform:scale(1.2) } }
 @media(prefers-reduced-motion:no-preference) {
   body:not(.still) .arrive section { animation:arrive .38s both }
@@ -133,7 +130,6 @@ aside { min-height:646px }
   body:not(.still) .arrive section:nth-child(4) { animation-delay:.15s }
   body:not(.still) .arrive section:nth-child(5) { animation-delay:.20s }
   body:not(.still) dialog[open], body:not(.still) .open nav { animation:arrive .2s }
-  body:not(.still) .hiker span { animation:breathe 2.8s ease-in-out infinite }
   body:not(.still) .moods button[aria-pressed=true]:focus { animation:check .3s }
   body:not(.still) .weather svg { transition:transform .2s }
   body:not(.still) .solid:active { transform:scale(.96) }
@@ -315,4 +311,3 @@ aside { min-height:646px }
 }
 @keyframes sky-light { from { background-position:0% 0% } to { background-position:100% 60% } }
 @keyframes unfold { from { opacity:0; transform:translateY(15px) scale(.98) } to { opacity:1; transform:none } }
-

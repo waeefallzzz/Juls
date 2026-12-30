@@ -1,6 +1,22 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const p=require('../js/model')
+test('books move between shelves by page and survive a backup',()=>{
+ const data=p.initial()
+ const book={title:'A winter day',author:'Juls',total:120,page:0,notes:'New favorite',rating:4}
+ data.books.push(book)
+ assert.equal(p.shelf(book),'Want to read')
+ book.page=58
+ assert.equal(p.shelf(book),'Reading')
+ book.page=120
+ assert.equal(p.shelf(book),'Finished')
+ const copy=()=>p.restore(JSON.parse(JSON.stringify({format:'daylight-2027',data})))
+ assert.deepEqual(copy(),data)
+ book.page=121
+ assert.throws(copy)
+ delete data.books
+ assert.deepEqual(copy().books,[])
+})
 test('reminders retain their original local time after snoozing and missed dates',()=>{
  const at=new Date(2027,0,1,9,15).getTime()
  const now=new Date(2027,0,10,10).getTime()

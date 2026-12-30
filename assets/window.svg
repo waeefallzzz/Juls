@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 720" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#8abde5"/><stop offset=".24" stop-color="#c5b3ff"/>
+    <stop offset=".43" stop-color="#ffd0eb"/><stop offset=".6" stop-color="#9adaa9"/>
+  </linearGradient>
+  <radialGradient id="dawn" cx=".32" cy=".34" r=".51">
+    <stop stop-color="#fff6fa" stop-opacity=".85"/><stop offset="1" stop-color="#c3fbff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#eed6ef"/><stop offset=".2" stop-color="#cebdeb"/><stop offset=".6" stop-color="#b0c3ee"/><stop offset="1" stop-color="#96e4d1"/></linearGradient>
+  <radialGradient id="ray"><stop stop-color="#fffbd2"/><stop offset=".22" stop-color="#fff2be" stop-opacity=".9"/><stop offset="1" stop-color="#fff7ff" stop-opacity="0"/></radialGradient>
+  <g id="light"><circle cy="5" r="20" fill="url(#ray)"/><circle cy="5" r="5" fill="#fffddb"/></g>
+  <g id="house">
+    <path fill="#9585c9" d="M0 100V32L29 7l28 24v69Z"/><path fill="#7668b0" d="M-7 34 29 0l35 34Z"/>
+    <path stroke="#ffedc6" stroke-width="10" d="M16 46v13m21-13v13M16 72v11m21-11v11"/>
+  </g>
+  <g id="town">
+    <use xlink:href="#house"/><use xlink:href="#house" transform="translate(76 14) scale(.74)"/>
+    <path fill="#897ac2" d="M120 106V23h63v83Z"/><path stroke="#f9d5fb" stroke-width="9" stroke-dasharray="12 10" d="M133 35v62m18-62v62m18-62v62"/>
+    <use xlink:href="#house" transform="translate(179 -21) scale(1.23)"/>
+  </g>
+  <path id="sparkle" fill="#fffbec" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9Z"/>
+  <g id="leaves">
+    <path fill="none" stroke="#456f7e" stroke-width="3" d="M0 0Q19 63-6 110T0 209"/>
+    <path id="leaf" fill="#4a9189" d="M5 31Q43 21 47 61 14 64 5 31Z"/>
+    <use xlink:href="#leaf" transform="translate(14 27) scale(-.86 .86)"/>
+    <use xlink:href="#leaf" transform="translate(1 60) scale(.8)"/>
+    <use xlink:href="#leaf" transform="translate(-6 82) scale(-.91 .91)"/>
+    <use xlink:href="#leaf" transform="translate(-17 120) scale(.68)"/>
+    <use xlink:href="#leaf" transform="translate(-11 150) scale(-.54 .54)"/>
+    <use xlink:href="#leaf" transform="translate(-3 187) scale(.51)"/>
+  </g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v720H0Z"/><path fill="url(#dawn)" d="M0 0h1440v490H0Z"/>
+<circle cx="772" cy="181" r="103" fill="url(#ray)" opacity=".45"/>
+<path d="M785 144a40 40 0 1 0 23 54 41 41 0 0 1-23-54" fill="#fff7df"/>
+<use xlink:href="#sparkle" x="811" y="165"/><use xlink:href="#sparkle" x="691" y="194"/>
+<use xlink:href="#sparkle" x="292" y="159"/><use xlink:href="#sparkle" x="859" y="101"/>
+<use xlink:href="#sparkle" x="1201" y="158"/><use xlink:href="#sparkle" x="1324" y="237"/>
+<path fill="#b4a5e3" d="M0 274Q139 244 333 342 485 282 650 309 776 220 916 297 1056 247 1150 276 1350 210 1440 243V472H0Z"/>
+<g opacity=".78">
+  <use xlink:href="#town" transform="translate(5 261)"/><use xlink:href="#town" transform="translate(249 317)"/>
+  <use xlink:href="#town" transform="translate(502 313) scale(.82)"/><use xlink:href="#town" transform="translate(704 301)"/>
+  <use xlink:href="#town" transform="translate(965 281) scale(1.13)"/><use xlink:href="#town" transform="translate(1236 267)"/>
+</g>
+<path fill="#82bbb7" d="M0 306q28-35 69 0t101 10q74-4 103 33 88-48 138 3 61-33 107 10 46-48 88-19 56-45 109 3 144-44 197-5 270-10 310-12 65-70 111-27 47-45 107-5v152H0Z"/>
+<path fill="#96e4d1" d="M0 330q98-31 186 19 64-33 118 9 45-20 91 10 32-17 109 6 89-39 135 2 85-58 150-12 115-46 189-19 124-19 208 8 72-50 119-29 86-28 135-13v127H0Z"/>
+<path stroke="#fff7f8" stroke-width="14" opacity=".72" d="M173 0v368M898 0v368M1381 0v368M0 361h1440"/>
+<path fill="#675485" opacity=".24" d="M0 368h1440v10H0Z"/>
+<path fill="url(#desk)" d="M0 377h1440v343H0Z"/>
+<g fill="none" stroke="#706190" stroke-width="2" opacity=".65">
+  <path d="M0 60Q95 116 270-20M559-4Q720 134 911-6M894-14Q1140 99 1440 4"/>
+</g>
+<g>
+  <use xlink:href="#light" x="603" y="27"/><use xlink:href="#light" x="664" y="50"/>
+  <use xlink:href="#light" x="734" y="62"/><use xlink:href="#light" x="804" y="53"/>
+  <use xlink:href="#light" x="872" y="20"/><use xlink:href="#light" x="974" y="16"/>
+  <use xlink:href="#light" x="1040" y="32"/><use xlink:href="#light" x="122" y="65"/>
+</g>
+<use xlink:href="#leaves" transform="translate(46 -10) scale(1.24)"/>
+<use xlink:href="#leaves" transform="translate(127 -40) scale(.88)"/>
+<use xlink:href="#leaves" transform="translate(1416 -43) scale(-1.36 1.36)"/>
+<use xlink:href="#leaves" transform="translate(1373 -16) scale(-.72 .72)"/>
+</svg>

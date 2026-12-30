@@ -6,6 +6,7 @@ function warning(){ $('#notice').textContent='Browser storage unavailable. Chang
 try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
 data.months ??= {}
 data.reminders ??= []
+data.books ??= []
 data.name=Planner.profileName(data)
 data.profileVersion=2
 function save(){
@@ -18,6 +19,7 @@ function save(){
 }
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const icons={
+ Reading:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',
  bell:'M18 10a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21q2 2 4 0M12 2v2',
  Today:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',
  Calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
@@ -148,15 +150,15 @@ function openCheckIn(){
 function renderJourney(){
  const ratio=day/364
  const pct=Math.floor(ratio*100)
- Experience.walk(ratio)
+ ReaderArt.show(day+1)
  $('.progress').innerHTML=`<span style="--p:${pct}%"></span>Day ${day+1} of 365`
- $('.progress').title='2027 journey · '+pct+'% · Open year overview'
+ $('.progress').title='2027 story · '+pct+'% · Open year overview'
  $('.streak').innerHTML=icon('flame')+Planner.streak(data,day)+' day streak'
 }
 let previousPage,calendarReturn='Today'
 function render(){
  Reminders.refresh()
- $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
+ $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Reading','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
  $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
  for(const [a,disabled] of [['prev',day===0],['next',day===364]]){
   const el=$('[data-action='+a+']')
@@ -167,6 +169,7 @@ function render(){
  const hr=new Date().getHours()
  const heading=page==='Today'?`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, <em>${esc(data.name)}!</em>`:page==='Year'?'Your 2027':page
  const views={
+ Reading:Books.view,
  Today:()=>checkIn()+priority()+list('tasks')+habits()+writing(),
  Tasks:()=>priority()+list('tasks'),Habits:habits,Journal:()=>writing(),Notes:()=>writing(true),Calendar:calendar,Goals:()=>list('goals'),
  Year:()=>card('2027 at a glance','Year','<div class="months">'+Array.from({length:12},(_,m)=>btn('month:'+m,monthName(m),monthName(m))).join('')+'</div>')
@@ -176,10 +179,10 @@ function render(){
  document.body.classList.toggle('in-panel',!home)
  view.className=home?'':'workspace'
  if(home){
-   view.innerHTML=`<div class="hero"><h1>${heading}</h1>${btn('settings','Edit personal details','My word for 2027 is <em>'+esc(data.word)+'</em> '+icon('edit'),'word')}</div><div class="cards dashboard">${views.Today()}</div>`
+   view.innerHTML=`<div class="hero"><h1>${heading}</h1>${btn('settings','Edit personal details','<span>My word <span class="year-intro">for 2027 </span>is</span> <em>'+esc(data.word)+'</em> '+icon('edit'),'word')}${Books.shortcut()}</div><div class="cards dashboard">${views.Today()}</div>`
  }else{
    const daily=['Tasks','Journal','Habits'].includes(page)
-   const title=page==='Journal'?'Daily journal':heading
+   const title=page==='Journal'?'Daily journal':page==='Reading'?'My bookshelf':heading
    view.innerHTML=`<div class="sheet" data-page="${page}">
      ${btn('dismiss','Return to dashboard',icon('remove'),'dismiss')}
      <h1>${icon('sparkle')}${title}${icon('sparkle')}</h1>
@@ -222,6 +225,7 @@ $('#backup').addEventListener('change',async event=>{
  if(!confirm('Replace this browser’s 2027 entries and profile with the backup? Export a copy first if you want to keep your current planner.'))return
  const oldData=data
  data=restored
+ Books.reset()
  if(!save()){data=oldData;return alert('Could not save your backup. The previous planner was kept.')}
  drafts.clear()
  $('dialog').close()
@@ -244,6 +248,7 @@ document.addEventListener('click',event=>{
  closeMenu()
  const d=current()
  switch(action){
+ case 'shelf':case 'addBook':case 'editBook':case 'logBook':return Books.action(action,type)
  case 'reminders':return Reminders.open()
  case 'remind':return Reminders.edit(type==='priority'?d:d.tasks[id])
  case 'prompt':
@@ -273,7 +278,7 @@ document.addEventListener('click',event=>{
  case 'prev':case 'next':
  day+=action==='prev'?-1:1
  month=date(day).getUTCMonth()
- if(['Notes','Year','Goals'].includes(page)) page='Today'
+ if(['Notes','Year','Goals','Reading'].includes(page)) page='Today'
  break
  case 'delete':case 'toggle':{
  const remove=action==='delete'
@@ -301,7 +306,7 @@ document.addEventListener('click',event=>{
  render()
 })
 document.addEventListener('submit',event=>{
- if(event.target.closest('#reminder-dialog'))return
+ if(event.target.closest('#reminder-dialog,#book-dialog'))return
  event.preventDefault()
  const form=event.target,type=form.dataset.type,fields=new FormData(form)
  const value=fields.get('value')?.trim()
@@ -344,7 +349,7 @@ document.addEventListener('keydown',event=>{
 })
 let swipeStart
 $('#view').addEventListener('touchstart',event=>{
- swipeStart=event.touches.length===1 && event.target.closest('.hero,.week') ? event.touches[0] : null
+ swipeStart=event.touches.length===1 && event.target.closest('.hero,.week') && !event.target.closest('.story') ? event.touches[0] : null
 },{passive:true})
 $('#view').addEventListener('touchend',event=>{
  if(!swipeStart)return

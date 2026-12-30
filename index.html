@@ -4,46 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8ABDE5">
-<meta name="description" content="Plan each day of 2027 in a little mountain valley. Keep your goals, habits and journal on your device.">
+<meta name="description" content="Plan each day of 2027 in a cozy reading nook. Keep your goals, habits and journal on your device.">
 <title>Daylight • 2027 Planner</title>
 <link rel="icon" href="assets/sunrise.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="experience.css">
 <link rel="stylesheet" href="reminders.css">
+<link rel="stylesheet" href="reading.css">
 <script defer src="js/model.js"></script>
 <script defer src="js/experience.js"></script>
 <script defer src="js/reminders.js"></script>
+<script defer src="js/reader-art.js"></script>
+<script defer src="js/reading.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
 <div class="scene" aria-hidden="true">
   <div class="landscape">
     <canvas id="sky"></canvas>
-    <svg viewBox="0 0 1440 720" preserveAspectRatio="none" width="100%" height="100%">
-      <path id="trail" d="M770 402C830 396 970 383 945 353S804 337 836 303S960 278 932 254S857 238 876 211Q905 181 901 155" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" stroke-dasharray="1 8"/>
-      <path id="climbed" fill="none" stroke="#FF7AE3" stroke-width="4" stroke-linecap="round" pathLength="1"/>
-    </svg>
-    <div class="hiker">
-      <span></span>
-      <svg width="42" height="52" viewBox="0 0 42 52" fill="none">
-        <ellipse cx="20" cy="49" rx="19" ry="3" fill="#283579" opacity=".27"/>
-        <g stroke="#30295D" stroke-width="4" stroke-linecap="round">
-          <path d="M19 35l-6 12h3m6-12 5 12h3"/>
-          <path d="M27 29l6 2" stroke="#F7C6DA"/>
-        </g>
-        <path d="M35 25l-2 24" stroke="#433164" stroke-width="2"/>
-        <path d="M18 21q11-1 12 15H13Z" fill="#FE69CA" stroke="#723683" stroke-width="1.5"/>
-        <rect x="6" y="22" width="12" height="16" rx="4" fill="#464187" stroke="#30295D"/>
-        <rect x="4" y="21" width="14" height="5" rx="2.5" fill="#96E4D1"/>
-        <circle cx="23" cy="15" r="9" fill="#FFD4CA"/>
-        <circle cx="28" cy="15" r="1.3" fill="#322753"/>
-        <path d="M12 12h11l-1 6-5 5h-6Z" fill="#312A62"/>
-        <path d="M11 13q1-16 17-9l5 8Z" fill="#FA6ECF" stroke="#723683"/>
-        <rect x="10" y="10" width="24" height="4" rx="2" fill="#FFBFF2"/>
-        <circle cx="18" cy="3" r="3" fill="white"/>
-        <path d="M16 23h12" stroke="#96E4D1" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
   </div>
 </div>
 <div class="shell">
@@ -60,11 +38,13 @@
 <div class="stats"><span class="streak" title="Consecutive days with a completed habit, task, or priority"></span>
 <button class="progress" data-action="year"></button>
 <button id="reminders" data-action="reminders" aria-label="Reminders"></button></div></header>
-<div class="weather" role="group" aria-label="Mountain scenery"></div>
+<div class="weather" role="group" aria-label="Window weather"></div>
+<div id="nook"></div>
 <div id="view"></div>
 </main>
 </div>
 <dialog></dialog>
+<dialog id="book-dialog" aria-labelledby="book-heading"></dialog>
 <dialog id="focus"></dialog>
 <dialog id="reminder-dialog" aria-labelledby="reminder-title"></dialog>
 <div id="due" aria-live="polite"></div>

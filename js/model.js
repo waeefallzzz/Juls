@@ -10,7 +10,7 @@ const Planner = (() => {
     return profile.name==='Ralph' && profile.profileVersion!==2 ? defaultName : profile.name
   }
   function initial() {
-    return {name:defaultName, profileVersion:2, word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:'',reminders:[]}
+    return {name:defaultName, profileVersion:2, word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:'',reminders:[],books:[]}
   }
   function entry(data,i) {
     return data.days[i] ??= {priority:'',done:false,tasks:[],checks:[],journal:''}
@@ -35,6 +35,9 @@ const Planner = (() => {
     const days=reminder.repeat==='daily'?1:7
     do { next.setDate(next.getDate()+days) } while(next.getTime()<=now)
     return next.getTime()
+  }
+  function shelf(book){
+    return book.page===0?'Want to read':book.page===book.total?'Finished':'Reading'
   }
   // Rebuild an imported backup from known fields before replacing the current planner.
   function restore(raw) {
@@ -75,8 +78,15 @@ const Planner = (() => {
     })
     const months=records(d.months,12,r=>({focus:str(r.focus),reflection:str(r.reflection)}))
     const reminders=(d.reminders??[]).map(reminder)
-    return {name:str(profileName(d)),profileVersion:2,word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months,reminders}
+    const books=(d.books??[]).map(b=>{
+      check(str(b.title).trim() && b.title.length<=140)
+      check(Number.isInteger(b.total) && b.total>0 && b.total<=99999)
+      check(Number.isInteger(b.page) && b.page>=0 && b.page<=b.total)
+      check(Number.isInteger(b.rating) && b.rating>=0 && b.rating<=5)
+      return {title:b.title,author:str(b.author),total:b.total,page:b.page,rating:b.rating,notes:str(b.notes)}
+    })
+    return {name:str(profileName(d)),profileVersion:2,word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months,reminders,books}
   }
-  return {date,index,today,initial,profileName,entry,toggle,streak,restore,nextOccurrence}
+  return {date,index,today,initial,profileName,entry,toggle,streak,restore,nextOccurrence,shelf}
 })()
 if(typeof module !== 'undefined') module.exports=Planner
