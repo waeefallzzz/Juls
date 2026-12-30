@@ -39,4 +39,4 @@ To move your planner, open **Settings → Export JSON** in the original browser,
 
 ## Deployment
 
-GitHub Pages serves the root of the main branch. Push changes to main to update the website. The planner uses relative paths for all assets.
+The Publish Daylight workflow deploys the planner to GitHub Pages on pushes to main. Only the HTML, stylesheets, SVG assets and JavaScript are included. The planner uses relative paths for all assets.

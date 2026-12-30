@@ -1,0 +1,40 @@
+name: Publish Daylight
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daylight-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare the static planner
+        run: |
+          mkdir -p _site/assets _site/js
+          cp index.html style.css experience.css _site/
+          cp assets/*.svg _site/assets/
+          cp js/*.js _site/js/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Deploy the planner
+        id: deploy
+        uses: actions/deploy-pages@v4
