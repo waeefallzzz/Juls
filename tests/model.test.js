@@ -33,3 +33,22 @@ test('streak counts once per day and stops at a gap',()=>{
  assert.equal(p.streak(data,3),2)
  assert.equal(p.streak(data,4),0)
 })
+test('backups restore moods, journal, goals and monthly focus',()=>{
+ const data=p.initial()
+ data.goals.push({label:'Hike a trail',done:false})
+ data.months[6]={focus:'Sketch',reflection:'Good month'}
+ const d=p.entry(data,182)
+ d.mood='great'
+ d.journal='First time on the mountain'
+ const json=JSON.stringify({format:'daylight-2027',data})
+ assert.deepEqual(p.restore(JSON.parse(json)),data)
+})
+test('malformed records and unexpected dates cannot replace the planner',()=>{
+ const data=p.initial()
+ assert.throws(()=>p.restore({data}))
+ data.days[365]=p.entry(data,0)
+ assert.throws(()=>p.restore({format:'daylight-2027',data}))
+ delete data.days[365]
+ data.days[0].mood='unknown'
+ assert.throws(()=>p.restore({format:'daylight-2027',data}))
+})

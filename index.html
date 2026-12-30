@@ -3,14 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8ABDE5">
+<meta name="description" content="Plan each day of 2027 in a little mountain valley. Keep your goals, habits and journal on your device.">
 <title>Daylight • 2027 Planner</title>
+<link rel="icon" href="assets/sunrise.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="experience.css">
 <script defer src="js/model.js"></script>
+<script defer src="js/experience.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
 <div class="scene" aria-hidden="true">
   <div class="landscape">
+    <canvas id="sky"></canvas>
     <svg viewBox="0 0 1440 720" preserveAspectRatio="none" width="100%" height="100%">
       <path id="trail" d="M770 402C830 396 970 383 945 353S804 337 836 303S960 278 932 254S857 238 876 211Q905 181 901 155" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" stroke-dasharray="1 8"/>
       <path id="climbed" fill="none" stroke="#FF7AE3" stroke-width="4" stroke-linecap="round" pathLength="1"/>
@@ -44,15 +50,20 @@
 <div class="brand"><svg width="38" height="32" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 23h36M9 28h22M20 3v5M7 8l4 4m22-4-4 4M3 16l4 1m30-1-4 1"/><path fill="#FF7AE3" d="M10 23a10 10 0 0120 0Z"/></svg>Daylight</div>
 <div class="year">2027 PLANNER</div>
 <nav></nav>
+<button class="timer-launch" aria-label="Open focus timer"></button>
 <button class="settings" aria-label="Settings" data-action="settings">Settings</button>
 </aside>
 <main>
 <header><div class="dates"><button data-action="prev" aria-label="Previous day"></button><button data-action="calendar" id="date"></button><button data-action="next" aria-label="Next day"></button></div>
 <div class="stats"><span class="streak" title="Consecutive days with a completed habit, task, or priority"></span>
 <button class="progress" data-action="year"></button></div></header>
+<div class="weather" role="group" aria-label="Mountain scenery"></div>
 <div id="view"></div>
 </main>
 </div>
 <dialog></dialog>
+<dialog id="focus"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="backup" accept=".json,application/json" hidden>
 <div id="notice" role="status"></div>
 </body></html>

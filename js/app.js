@@ -5,7 +5,7 @@ let data=initial(), day=today(), page='Today', month=date(day).getUTCMonth()
 function warning(){ $('#notice').textContent='Browser storage unavailable. Changes may be lost when you close this page.' }
 try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
 data.months ??= {}
-function save(){ try { localStorage.setItem(key,JSON.stringify(data)) } catch { warning() } }
+function save(){ try { localStorage.setItem(key,JSON.stringify(data)); return true } catch { warning(); return false } }
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const icons={
  Today:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',
@@ -56,15 +56,27 @@ function habits(){
  (page==='Habits'?add('habits','New daily habit…'):btn('Habits','Manage habits','Manage habits','link')),
  `<small>${checks.length} / ${data.habits.length}</small>`)
 }
+function moodPicker(){
+ const faces={
+   great:'M6 10q2-4 4 0m4 0q2-4 4 0M7 14q5 8 10 0Z',
+   good:'M8 9v1m8-1v1M7.5 14q4.5 6 9 0',
+   okay:'M8 9v1m8-1v1M8 15h8',
+   low:'M8 9v1m8-1v1M8 17q4-5 8 0',
+   rough:'M6 9l4 2m4 0 4-2M7 17q5-6 10 0'
+ }
+ return '<div class="moods" role="group" aria-label="Daily mood">'+Object.entries(faces).map(([name,path])=>
+   `<button title="${name}" aria-label="${name}" data-action="mood:${name}" aria-pressed="${current().mood===name}"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="${path}"/></svg></button>`
+ ).join('')+'</div>'
+}
 function writing(notes=false){
  const type=notes?'notes':'journal'
- return card(notes?'Notes':'Daily journal',notes?'Notes':'Journal',`<textarea aria-label="${type}" data-field="${type}" rows="${page==='Today'?4:12}" placeholder="${notes?'Capture an idea…':'What’s on your mind today?'}">${esc(notes?data.notes:current().journal)}</textarea>`)
+ return card(notes?'Notes':'Daily journal',notes?'Notes':'Journal',`<textarea aria-label="${type}" data-field="${type}" rows="${page==='Today'?4:12}" placeholder="${notes?'Capture an idea…':'What’s on your mind today?'}">${esc(notes?data.notes:current().journal)}</textarea>`,notes?'':moodPicker())
 }
 function calendar(){
  const first=index(month), last=index(month+1)
  let html='<div class="grid">'+[...'SMTWTFS'].map(s=>'<b>'+s+'</b>').join('')+'<span></span>'.repeat(date(first).getUTCDay())
  for(let i=first;i<last;i++){
-  const d=data.days[i], marked=d&&(d.priority||d.tasks.length||d.journal||d.checks.length)
+  const d=data.days[i], marked=d&&(d.priority||d.tasks.length||d.journal||d.mood||d.checks.length)
   html+=btn('day:'+i,fmt(i,{dateStyle:'long'}),i-first+1,(i===day?'selected ':'')+(marked?'marked':''))
  }
  return card(monthName(month)+' 2027','Calendar',html+'</div>',`<div>${month?btn('back','Previous month',icon('prev')):''}${month<11?btn('forward','Next month',icon('next')):''}</div>`)
@@ -86,22 +98,15 @@ function openCheckIn(){
    <button class="solid">Save check-in</button><button type="button" data-action="close">Cancel</button></form>`
  $('dialog').showModal()
 }
-const trail=$('#trail')
-$('#climbed').setAttribute('d',trail.getAttribute('d'))
 function renderJourney(){
  const ratio=day/364
  const pct=Math.floor(ratio*100)
- const point=trail.getPointAtLength(trail.getTotalLength()*ratio)
- const hiker=$('.hiker')
- hiker.classList.toggle('near-summit',point.y<195)
- hiker.style.left=point.x/1440*100+'%'
- hiker.style.top=point.y/720*100+'%'
- $('.hiker span').textContent=pct+'%'
- $('#climbed').setAttribute('stroke-dasharray',ratio+' 1')
+ Experience.walk(ratio)
  $('.progress').innerHTML=`<span style="--p:${pct}%"></span>Day ${day+1} of 365`
  $('.progress').title='2027 journey · '+pct+'% · Open year overview'
  $('.streak').innerHTML=icon('flame')+Planner.streak(data,day)+' day streak'
 }
+let previousPage
 function render(){
  $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
  $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
@@ -119,24 +124,69 @@ function render(){
  Year:()=>card('2027 at a glance','Year','<div class="months">'+Array.from({length:12},(_,m)=>btn('month:'+m,monthName(m),monthName(m))).join('')+'</div>')
  }
  $('#view').innerHTML=`<div class="hero"><h1>${heading}</h1>${btn('settings','Edit personal details','My word for 2027 is <em>'+esc(data.word)+'</em> '+icon('edit'),'word')}</div><div class="cards ${page==='Today'?'dashboard':''}">${views[page]()}</div>`
+ if(previousPage!==page){
+   $('#view').classList.add('arrive')
+   if(previousPage && matchMedia('(max-width:930px)').matches)window.scrollTo(0,0)
+   previousPage=page
+ }
 }
 $('.settings').innerHTML=icon('settings')+'Settings'
 function settings(){
- $('dialog').innerHTML=`<form data-type="settings"><h2>Personalize your planner</h2><label>Your name<input name="person" maxlength="24" required value="${esc(data.name)}"></label><label>Word for 2027<input name="word" maxlength="32" required value="${esc(data.word)}"></label><button class="solid">Save changes</button><button type="button" data-action="close">Cancel</button></form>`
+ $('dialog').innerHTML=`<form data-type="settings"><h2>Personalize your planner</h2>
+   <label>Your name<input name="person" maxlength="24" required value="${esc(data.name)}"></label>
+   <label>Word for 2027<input name="word" maxlength="32" required value="${esc(data.word)}"></label>
+   <label class="pause"><input type="checkbox" name="pause" ${Experience.paused()?'checked':''}>Pause animations</label>
+   <div class="backups"><strong>Planner backup</strong><p>Entries stay in this browser. Save a private copy to move them to another device or to GitHub Pages.</p>
+   <div><button type="button" data-action="export">Export JSON</button><button type="button" data-action="import">Import JSON</button></div></div>
+   <button class="solid">Save changes</button><button type="button" data-action="close">Cancel</button></form>`
  $('dialog').showModal()
+}
+function exportBackup(){
+ const a=document.createElement('a')
+ const blob=new Blob([JSON.stringify({format:'daylight-2027',data})],{type:'application/json'})
+ a.href=URL.createObjectURL(blob)
+ a.download='daylight-backup-'+new Date().toISOString().slice(0,10)+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('#backup').addEventListener('change',async event=>{
+ const file=event.target.files[0]
+ if(!file)return
+ event.target.value=''
+ let restored
+ try{ restored=Planner.restore(JSON.parse(await file.text())) }
+ catch{ return alert('Choose a valid Daylight 2027 backup. Nothing was changed.') }
+ if(!confirm('Replace this browser’s 2027 entries and profile with the backup? Export a copy first if you want to keep your current planner.'))return
+ const oldData=data
+ data=restored
+ if(!save()){data=oldData;return alert('Could not save your backup. The previous planner was kept.')}
+ drafts.clear()
+ $('dialog').close()
+ render()
+ Experience.toast('Planner restored')
+})
+function closeMenu(){
+ $('aside').classList.remove('open')
+ $('.menu').setAttribute('aria-expanded','false')
 }
 document.addEventListener('click',event=>{
  const el=event.target.closest('[data-action]')
+ if(!event.target.closest('nav,.menu'))closeMenu()
  if(!el)return
  const [action,type,id]=el.dataset.action.split(':')
  if(action==='menu'){
    el.setAttribute('aria-expanded',$('aside').classList.toggle('open'))
    return
  }
- $('aside').classList.remove('open')
- $('.menu').setAttribute('aria-expanded','false')
+ closeMenu()
  const d=current()
  switch(action){
+ case 'export':return exportBackup()
+ case 'import':return $('#backup').click()
+ case 'mood':
+ d.mood=d.mood===type?'':type
+ for(const button of $('.moods').children)button.setAttribute('aria-pressed',button.dataset.action==='mood:'+d.mood)
+ save();return
  case 'check-in':return openCheckIn()
  case 'settings':return settings()
  case 'close':return $('dialog').close()
@@ -153,6 +203,7 @@ document.addEventListener('click',event=>{
  break
  case 'delete':case 'toggle':{
  const remove=action==='delete'
+ if(!remove && !el.closest('.done'))Experience.celebrate(el)
  if(type==='habits'){
  const habit=data.habits[id]
  if(remove){
@@ -184,6 +235,7 @@ document.addEventListener('submit',event=>{
  else delete data.months[m]
  $('dialog').close()
  }else if(type==='settings'){
+ Experience.pause(fields.has('pause'))
  data.name=fields.get('person').trim()||data.name
  data.word=fields.get('word').trim()||data.word
  $('dialog').close()
@@ -203,4 +255,21 @@ document.addEventListener('input',({target})=>{
  else return
  save()
 })
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')closeMenu()
+ if(event.target.closest('input,textarea,dialog,button') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return
+ if(event.key==='ArrowLeft')$('[data-action="prev"]').click()
+ if(event.key==='ArrowRight')$('[data-action="next"]').click()
+})
+let swipeStart
+$('#view').addEventListener('touchstart',event=>{
+ swipeStart=event.touches.length===1 && event.target.closest('.hero') && !event.target.closest('button') ? event.touches[0] : null
+},{passive:true})
+$('#view').addEventListener('touchend',event=>{
+ if(!swipeStart)return
+ const dx=event.changedTouches[0].clientX-swipeStart.clientX
+ const dy=event.changedTouches[0].clientY-swipeStart.clientY
+ swipeStart=null
+ if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*2)$(dx>0?'[data-action="prev"]':'[data-action="next"]').click()
+},{passive:true})
 render()

@@ -25,6 +25,33 @@ const Planner = (() => {
     }
     return total
   }
-  return {date,index,today,initial,entry,toggle,streak}
+  // Rebuild an imported backup from known fields before replacing the current planner.
+  function restore(raw) {
+    function check(ok) { if(!ok) throw new Error('Invalid Daylight backup') }
+    const str=value=>{ check(typeof value==='string'); return value }
+    const flag=value=>{ check(typeof value==='boolean'); return value }
+    function items(list) {
+      check(Array.isArray(list))
+      return list.map(t=>({label:str(t.label),done:flag(t.done)}))
+    }
+    function records(obj,max,build) {
+      check(obj && typeof obj==='object' && !Array.isArray(obj))
+      return Object.fromEntries(Object.entries(obj).map(([id,v])=>{
+        check(/^(0|[1-9]\d*)$/.test(id) && Number(id)<max)
+        return [id,build(v)]
+      }))
+    }
+    check(raw?.format==='daylight-2027' && raw.data)
+    const d=raw.data
+    const habits=d.habits.map(str)
+    const days=records(d.days,365,r=>{
+      check(!r.mood || ['great','good','okay','low','rough'].includes(r.mood))
+      return {priority:str(r.priority),done:flag(r.done),tasks:items(r.tasks),
+        journal:str(r.journal),mood:r.mood||'',checks:r.checks.map(str).filter(h=>habits.includes(h))}
+    })
+    const months=records(d.months,12,r=>({focus:str(r.focus),reflection:str(r.reflection)}))
+    return {name:str(d.name),word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months}
+  }
+  return {date,index,today,initial,entry,toggle,streak,restore}
 })()
 if(typeof module !== 'undefined') module.exports=Planner
