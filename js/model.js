@@ -5,8 +5,12 @@ const Planner = (() => {
   function today(now=new Date()) {
     return Math.min(364,Math.max(0,(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-start)/day))
   }
+  const defaultName='Juls'
+  function profileName(profile) {
+    return profile.name==='Ralph' && profile.profileVersion!==2 ? defaultName : profile.name
+  }
   function initial() {
-    return {name:'Ralph', word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:''}
+    return {name:defaultName, profileVersion:2, word:'Growth', days:{}, months:{}, goals:[], habits:['Drink water','Move my body','Read for 15 minutes'], notes:''}
   }
   function entry(data,i) {
     return data.days[i] ??= {priority:'',done:false,tasks:[],checks:[],journal:''}
@@ -50,8 +54,8 @@ const Planner = (() => {
         journal:str(r.journal),mood:r.mood||'',checks:r.checks.map(str).filter(h=>habits.includes(h))}
     })
     const months=records(d.months,12,r=>({focus:str(r.focus),reflection:str(r.reflection)}))
-    return {name:str(d.name),word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months}
+    return {name:str(profileName(d)),profileVersion:2,word:str(d.word),notes:str(d.notes),goals:items(d.goals),habits,days,months}
   }
-  return {date,index,today,initial,entry,toggle,streak,restore}
+  return {date,index,today,initial,profileName,entry,toggle,streak,restore}
 })()
 if(typeof module !== 'undefined') module.exports=Planner

@@ -1,6 +1,16 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const p=require('../js/model')
+test('Juls replaces the previous default while preserving custom names and entries',()=>{
+ assert.equal(p.initial().name,'Juls')
+ assert.equal(p.profileName({name:'Julianne'}),'Julianne')
+ assert.equal(p.profileName({name:'Ralph',profileVersion:2}),'Ralph')
+ const data={...p.initial(),name:'Ralph',notes:'Keep this'}
+ delete data.profileVersion
+ const restored=p.restore({format:'daylight-2027',data})
+ assert.equal(restored.name,'Juls')
+ assert.equal(restored.notes,'Keep this')
+})
 test('all 365 calendar dates round trip',()=>{
  for(let i=0;i<365;i++){
   const d=p.date(i)

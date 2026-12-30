@@ -5,6 +5,8 @@ let data=initial(), day=today(), page='Today', month=date(day).getUTCMonth()
 function warning(){ $('#notice').textContent='Browser storage unavailable. Changes may be lost when you close this page.' }
 try { data=JSON.parse(localStorage.getItem(key)) || initial() } catch { warning() }
 data.months ??= {}
+data.name=Planner.profileName(data)
+data.profileVersion=2
 function save(){
  try {
    localStorage.setItem(key,JSON.stringify(data))
@@ -156,7 +158,7 @@ function render(){
  }
  renderJourney()
  const hr=new Date().getHours()
- const heading=page==='Today'?`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, <em>${esc(data.name)}</em>`:page==='Year'?'Your 2027':page
+ const heading=page==='Today'?`Good ${hr<12?'morning':hr<18?'afternoon':'evening'}, <em>${esc(data.name)}!</em>`:page==='Year'?'Your 2027':page
  const views={
  Today:()=>checkIn()+priority()+list('tasks')+habits()+writing(),
  Tasks:()=>priority()+list('tasks'),Habits:habits,Journal:()=>writing(),Notes:()=>writing(true),Calendar:calendar,Goals:()=>list('goals'),
