@@ -68,6 +68,10 @@ h2 { font-size: 24px; letter-spacing: -.035em; flex: 1 }
 .shell {
   max-width: 1510px; margin: auto; padding: var(--gutter);
   display: grid; grid-template-columns: clamp(200px, 16vw, 236px) 1fr; gap: 4%;
+  padding-left:max(var(--gutter),env(safe-area-inset-left));
+  padding-right:max(var(--gutter),env(safe-area-inset-right));
+  padding-top:max(var(--gutter),env(safe-area-inset-top));
+  padding-bottom:max(var(--gutter),env(safe-area-inset-bottom));
 }
 aside,section,dialog {
   background: var(--glass); border: 1px solid #ffffffb0; border-radius: 22px;
@@ -96,8 +100,13 @@ nav button:nth-child(6) { margin-top: 20px }
 .active:hover,.solid:hover,.selected:hover { background: #513e87; box-shadow: 0 3px 9px #362c6829 }
 .active svg { color: var(--mint) }
 
+/* Keep the weather, reader and cards in the same layer below mobile navigation. */
+main { min-width: 0; margin-right: 2.6%; isolation:isolate }
+.menu-shade { display:none }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100% }
+html.nav-open, html:has(dialog[open]) { overflow:hidden; overscroll-behavior:none }
+
 /* Date and greeting */
-main { min-width: 0; margin-right: 2.6% }
 header,.heading { justify-content: space-between }
 header { height: var(--header) }
 .dates { gap: 1px; margin-left: -7px }
@@ -172,7 +181,11 @@ input::placeholder,textarea::placeholder { color: #66627e }
 .months { grid-template-columns: repeat(3,1fr) }
 .months button { background: #ffffff91; padding: 18px 0 }
 .months button:hover { background: var(--mint) }
-dialog { color: inherit; background: #f4f1ff; padding: 30px; width: min(430px,92vw) }
+dialog {
+  color:inherit; background:#f4f1ff; padding:30px; width:min(430px,92vw);
+  max-height:90vh; max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto; overscroll-behavior:contain;
+}
 dialog::backdrop { background: #25204266 }
 dialog form { flex-direction: column; align-items: stretch; gap: 16px }
 dialog input,dialog textarea { margin-top: 6px }
@@ -195,22 +208,45 @@ dialog input,dialog textarea { margin-top: 6px }
   :root { --sky-offset: 56px; --scene-width: 1060px; --scene-height: 594px }
   .shell { display: block }
   aside {
-    position: relative; top: 0; z-index: 1; flex-direction: row; align-items: center;
+    position: sticky; top:max(8px,env(safe-area-inset-top)); z-index: 5; flex-direction: row; align-items: center;
     justify-content: space-between; padding: 6px 10px; height: 52px; min-height: initial;
   }
-  .menu { display: flex }
+  .menu { display:flex }
+  aside.open { z-index:21; background:linear-gradient(120deg,#f2eeff,#dcf7f5) }
+  .open .menu { color:white; background:var(--action) }
+  .menu-shade:not([hidden]) {
+    display:block; position:fixed; inset:0; z-index:20;
+    background:#28204c59; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+    touch-action:none;
+  }
+  html { scroll-padding-top:calc(76px + env(safe-area-inset-top)) }
   .brand { font-size: 24px }
   .year,nav { display: none }
   .open nav {
-    display: grid; position: absolute; left: 0; top: calc(100% + 5px); padding: 10px;
-    border-radius: 18px; background: #f5f2ff; box-shadow: 0 8px 40px #3c2b6840;
+    display:grid; grid-template-columns:minmax(0,1fr); position:absolute;
+    left:-1px; top:calc(100% + 9px); padding:10px; width:min(300px,100%);
+    max-height:calc(100vh - 96px);
+    max-height:calc(100dvh - 94px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:10px;
+    background:linear-gradient(152deg,#fffcff 0%,#f2efff 62%,#e1f8f4 100%);
+    border:1px solid white; border-radius:20px; box-shadow:0 12px 42px #281c5d38;
   }
+  .open nav button { min-height:46px; font-size:16px; gap:14px; padding:10px 14px }
+  .open nav .active::after { content:""; margin-left:auto; width:7px; height:7px; border-radius:50%; background:var(--mint) }
   nav button,nav button:nth-child(6) { margin: 0 }
   .settings { width: auto; font-size: 0; gap: 0; padding: 8px; margin: 0 }
   main { margin: 6px 0 }
   .hero { height: calc(var(--scene-height) * .6 - var(--gutter) - var(--header)); padding-top: 6px }
   .word em { max-width: 24vw }
   .scene { background: linear-gradient(#8ABDE5 56px,#c4e9f2) }
+}
+@media(min-width:540px) and (max-width:930px) and (max-height:580px) {
+  .open nav { width:min(520px,100%); grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 6px }
+  .open nav button { min-height:44px; padding-block:8px }
+}
+@media(min-width:540px) and (max-width:930px) and (max-height:350px) {
+  .open nav { padding-block:6px; row-gap:0 }
+  .open nav button { min-height:42px }
 }
 @media(max-width:700px) {
   :root { --scene-width: 860px; --scene-height: 532px; --sky-offset: 112px; --scene-center: 60%; --scene-x: -62.5%; --gutter: 12px }
@@ -248,4 +284,9 @@ dialog input,dialog textarea { margin-top: 6px }
   .solid { padding-inline: 12px }
   .heading { gap: 7px }
   h2 { font-size: 20px }
+  .check-in h2 { text-wrap:balance }
+}
+@media(max-width:319px) {
+  .check-in { flex-direction:column; align-items:stretch }
+  .check-in div { flex:auto }
 }

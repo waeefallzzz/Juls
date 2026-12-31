@@ -121,7 +121,7 @@ const Books=(()=>{
     $('.story-count span').textContent='Page '+number+' of 365'
     $('.story-count span:last-child').textContent=Math.floor(percent)+'%'
     ReaderArt.show(number)
-    $('#date').textContent=fmt(number-1,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
+    showDate(number-1)
   })
   document.addEventListener('change',event=>{
     if(event.target.id!=='story-range')return

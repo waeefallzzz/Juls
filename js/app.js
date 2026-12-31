@@ -40,6 +40,14 @@ const icons={
 const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`
 const btn = (action,label,body,cls='') => `<button class="${cls}" data-action="${action}" aria-label="${esc(label)}">${body}</button>`
 const fmt=(i,options)=>date(i).toLocaleDateString('en-US',{timeZone:'UTC',...options})
+const compactDate=matchMedia('(max-width:540px)')
+function showDate(i){
+ const label=$('#date')
+ const full=fmt(i,{dateStyle:'full'})
+ label.textContent=compactDate.matches?fmt(i,{weekday:'short',month:'long',day:'numeric',year:'numeric'}):full
+ label.setAttribute('aria-label','Open calendar for '+full)
+}
+compactDate.addEventListener('change',()=>showDate(day))
 const monthName=m=>fmt(index(m),{month:'long'})
 const current=()=>entry(data,day)
 const drafts=new Map()
@@ -65,7 +73,7 @@ function list(type){
 }
 function priority(){
  const d=current()
- return card('Daily priority','star',d.priority?row('priority',0,d.priority,d.done):add('priority','What matters most today?','Set'))
+ return card('Daily priority','star',d.priority?row('priority',0,d.priority,d.done):add('priority','Top priority today…','Set'))
 }
 function habits(){
  const checks=current().checks
@@ -159,7 +167,8 @@ let previousPage,calendarReturn='Today'
 function render(){
  Reminders.refresh()
  $('nav').innerHTML=['Today','Calendar','Tasks','Habits','Journal','Reading','Goals','Notes','Year'].map(n=>btn(n,n,icon(n)+(n==='Year'?'Year overview':n),n===page?'active':'')).join('')
- $('#date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})
+ $('nav .active')?.setAttribute('aria-current','page')
+ showDate(day)
  for(const [a,disabled] of [['prev',day===0],['next',day===364]]){
   const el=$('[data-action='+a+']')
   el.disabled=disabled
@@ -232,17 +241,37 @@ $('#backup').addEventListener('change',async event=>{
  render()
  Experience.toast('Planner restored')
 })
-function closeMenu(){
- $('aside').classList.remove('open')
- $('.menu').setAttribute('aria-expanded','false')
+const compactNav=matchMedia('(max-width:930px)')
+function setMenu(open){
+ const trigger=$('.menu')
+ if(open===$('aside').classList.contains('open'))return
+ $('aside').classList.toggle('open',open)
+ document.documentElement.classList.toggle('nav-open',open)
+ $('.menu-shade').hidden=!open
+ $('main').inert=open
+ $('#due').inert=open
+ trigger.setAttribute('aria-expanded',String(open))
+ trigger.setAttribute('aria-label',open?'Close navigation':'Open navigation')
+ trigger.innerHTML=open?icon('remove'):'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
+ if(open){
+   const nav=$('nav')
+   nav.scrollTop=0
+   const active=nav.querySelector('.active')
+   if(active && active.offsetTop+active.offsetHeight>nav.clientHeight){
+     nav.scrollTop=active.offsetTop-nav.clientHeight/2
+   }
+ }else if(compactNav.matches && !$('dialog[open]')){
+   trigger.focus({preventScroll:true})
+ }
 }
+function closeMenu(){setMenu(false)}
+compactNav.addEventListener('change',closeMenu)
 document.addEventListener('click',event=>{
  const el=event.target.closest('[data-action]')
- if(!event.target.closest('nav,.menu'))closeMenu()
- if(!el)return
+ if(!el){if(!event.target.closest('nav'))closeMenu();return}
  const [action,type,id]=el.dataset.action.split(':')
  if(action==='menu'){
-   el.setAttribute('aria-expanded',$('aside').classList.toggle('open'))
+   setMenu(!$('aside').classList.contains('open'))
    return
  }
  closeMenu()
@@ -343,6 +372,7 @@ document.addEventListener('keydown',event=>{
    else $('.dismiss')?.click()
    return
  }
+ if($('aside.open'))return
  if(event.target.closest('input,textarea,dialog,button') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return
  if(event.key==='ArrowLeft')$('[data-action="prev"]').click()
  if(event.key==='ArrowRight')$('[data-action="next"]').click()
@@ -351,6 +381,7 @@ let swipeStart
 $('#view').addEventListener('touchstart',event=>{
  swipeStart=event.touches.length===1 && event.target.closest('.hero,.week') && !event.target.closest('.story') ? event.touches[0] : null
 },{passive:true})
+$('#view').addEventListener('touchcancel',()=>{swipeStart=null},{passive:true})
 $('#view').addEventListener('touchend',event=>{
  if(!swipeStart)return
  const dx=event.changedTouches[0].clientX-swipeStart.clientX

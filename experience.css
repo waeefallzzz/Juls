@@ -21,7 +21,8 @@ main { position:relative }
 .weather button:hover svg { transform:scale(1.13) }
 .confetti { pointer-events:none; position:fixed; z-index:8; width:6px; height:9px; border-radius:4px }
 #toast:not(:empty) {
-  position:fixed; z-index:9; bottom:24px; left:50%; transform:translateX(-50%);
+  position:fixed; z-index:9; bottom:max(24px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 32px); pointer-events:none;
   text-align:center; color:white; padding:12px 20px; background:var(--action);
   border-radius:23px; box-shadow:0 4px 20px #34236e29;
 }
@@ -68,16 +69,20 @@ aside { min-height:646px }
 }
 @media(max-width:930px) {
   aside { min-height:0; justify-content:flex-start; gap:5px }
-  .brand { margin-right:auto }
+  .brand { margin-right:auto; margin-left:5px }
+  .menu,.settings,.timer-launch { min-height:42px; min-width:42px }
   .settings,.timer-launch { margin:0; width:auto; padding:8px; gap:5px }
   .timer-launch { font-size:13px }
   .weather { top:var(--header) }
   .weather button { padding:7px }
   .hero { touch-action:pan-y pinch-zoom }
   nav button { min-height:42px }
-  .open nav { max-height:calc(100dvh - 88px); overflow:auto; width:min(276px,86vw) }
-  .row .box { width:26px; height:26px }
-  .row .small { padding:8px }
+  .row .box { width:28px; height:28px; flex:none; position:relative }
+  .row .box::before { content:""; position:absolute; inset:-6px }
+  .row .small { padding:10px; min-width:40px; min-height:40px }
+  .dismiss { min-width:40px; min-height:40px }
+  .dates button { min-height:42px }
+  .dates button:first-child,.dates button:last-child { min-width:38px }
   input,textarea { font-size:16px }
 }
 @media(max-width:700px) {
@@ -88,22 +93,19 @@ aside { min-height:646px }
   .hero h1 { font-size:clamp(30px,5.9vw,38px) }
   .moods button { padding:8px }
   .check-in .solid { min-height:44px }
-  .menu,.settings,.timer-launch { min-height:42px; min-width:38px }
 }
 @media(max-width:490px) {
   aside { gap:0; padding-inline:6px }
   .brand { font-size:22px; gap:5px }
   .brand svg { width:30px }
   .timer-launch:not(.running) span { display:none }
-  .timer-launch.running { padding-inline:6px; min-height:36px }
+  .timer-launch.running { padding-inline:6px; min-height:40px }
   .weather { top:calc(var(--header) + 44px); gap:0; padding:2px }
   .weather button { padding:6px 8px }
   .hero h1 { font-size:31px }
   .hero h1 em { max-width:calc(100% - 147px) }
   .moods { margin-left:auto }
   .progress { padding-inline:7px }
-  .dates button { min-height:40px }
-  .dates button:first-child,.dates button:last-child { min-width:30px }
   #date { font-size:13px; line-height:1.2 }
   .dashboard input { padding-inline:10px }
   .dashboard .solid { padding-inline:13px }

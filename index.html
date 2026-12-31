@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#8ABDE5">
 <meta name="description" content="Plan each day of 2027 in a cozy reading nook. Keep your goals, habits and journal on your device.">
 <title>Daylight • 2027 Planner</title>
@@ -25,11 +25,12 @@
   </div>
 </div>
 <div class="shell">
+<div class="menu-shade" hidden aria-hidden="true"></div>
 <aside>
-<button class="menu" data-action="menu" aria-expanded="false" aria-label="Toggle navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<button class="menu" data-action="menu" aria-controls="planner-nav" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <div class="brand"><svg width="38" height="32" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 23h36M9 28h22M20 3v5M7 8l4 4m22-4-4 4M3 16l4 1m30-1-4 1"/><path fill="#FF7AE3" d="M10 23a10 10 0 0120 0Z"/></svg>Daylight</div>
 <div class="year">2027 PLANNER</div>
-<nav></nav>
+<nav id="planner-nav" aria-label="Planner"></nav>
 <button class="timer-launch" aria-label="Open focus timer"></button>
 <button class="settings" aria-label="Settings" data-action="settings">Settings</button>
 </aside>

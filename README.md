@@ -51,8 +51,11 @@ Use the bell in the header to schedule a one-time, daily or weekly reminder. The
 | reminders.css | Reminder controls and paper texture |
 | experience.css | Interactive controls, animation and responsive adjustments |
 | tests/model.test.js | Calendar and data tests |
+| tests/responsive.cjs | Browser tests for responsive layouts, navigation and saving entries |
 
 Run `node --test tests/model.test.js` with Node.js to test the data model.
+
+Run `node tests/responsive.cjs` with Node.js 22 or later to check the local planner in a fresh, temporary browser profile. The script uses Microsoft Edge on Windows by default. Set `CHROME_PATH` to another Chromium executable to use it instead. Set `QA_SHOTS=1` to save sample screenshots in your system's temporary folder.
 
 ## Storage
 

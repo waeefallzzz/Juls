@@ -27,7 +27,7 @@ section,.sheet { position:relative; isolation:isolate }
 .alarm-button.armed { background:#ffe1f1 }
 .row time { display:block; font-size:12px; color:#63477d; font-weight:500 }
 #reminder-dialog {
-  width:min(490px,94vw); max-height:90dvh; overflow:auto; flex-direction:column;
+  width:min(490px,94vw); flex-direction:column;
   background:linear-gradient(145deg,#fff,#f2edff 50%,#dcfff7); box-shadow:0 30px 90px #2c245738;
   padding:24px; isolation:isolate;
 }
@@ -87,12 +87,15 @@ section,.sheet { position:relative; isolation:isolate }
   #reminders span { display:none }
   #reminders { padding:8px 10px }
 }
+@media(max-width:930px) {
+  .row .alarm-button { min-width:40px; min-height:40px }
+}
 @media(max-width:700px) {
-  #reminders { padding:7px; min-width:34px; min-height:34px }
+  #reminders { padding:7px; min-width:40px; min-height:40px }
   #reminders b { position:absolute; top:-4px; right:-4px; min-width:16px; line-height:16px }
   .stats { gap:5px }
   .row { gap:7px }
-  #due:not(:empty) { right:16px; bottom:16px }
+  #due:not(:empty) { right:16px; bottom:max(16px,env(safe-area-inset-bottom)) }
   .alarm-actions button { min-height:38px }
   #reminder-dialog { padding:18px }
 }
@@ -104,4 +107,13 @@ section,.sheet { position:relative; isolation:isolate }
   .alarm-toolbar { font-size:13px }
   .alarm-toolbar .solid { font-size:13px; padding:9px }
   #alarm-form .presets button { font-size:12px; padding-inline:6px }
+}
+@media(max-width:370px), (max-height:540px) {
+  #reminder-dialog { padding:15px }
+  .reminder-heading { gap:8px; margin-bottom:10px }
+  .reminder-heading h2 { font-size:22px }
+  #alarm-form { gap:9px }
+}
+@media(max-width:319px) {
+  #date { font-size:12px }
 }
